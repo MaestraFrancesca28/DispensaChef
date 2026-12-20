@@ -1,0 +1,2253 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="DispensaChef">
+    <meta name="theme-color" content="#3D6B52">
+    <title>DispensaChef - Ricette dal Mondo & Meal Planner</title>
+    <style>
+        /* ==========================================================================
+           DESIGN SYSTEM - DISPENSA CHEF (100% AUTONOMO & OFFLINE)
+           ========================================================================== */
+        :root {
+            --bg-cream: #FAF7F2;
+            --bg-cream-alt: #F1ECE3;
+            --surface: #FFFFFF;
+            --text-main: #2A2622;
+            --text-muted: #6C645C;
+            --text-light: #9A9188;
+            --border-subtle: #E5DED3;
+
+            --sage-50: #EFF5F1;
+            --sage-100: #DCE9E0;
+            --sage-500: #3D6B52;
+            --sage-600: #2F5541;
+            --sage-700: #234031;
+
+            --terracotta-50: #FDF1EC;
+            --terracotta-500: #C85E37;
+            --terracotta-600: #A84A28;
+
+            --amber-500: #D98A1C;
+
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 22px;
+            --radius-pill: 999px;
+
+            --shadow-sm: 0 2px 8px rgba(42, 38, 34, 0.05);
+            --shadow-md: 0 8px 24px rgba(42, 38, 34, 0.08);
+            --shadow-lg: 0 16px 40px rgba(42, 38, 34, 0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--bg-cream);
+            color: var(--text-main);
+            line-height: 1.5;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        button, input, select, textarea {
+            font-family: inherit;
+            font-size: inherit;
+            color: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        /* ==========================================================================
+           HEADER & NAVIGAZIONE
+           ========================================================================== */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 68px;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--sage-500), var(--sage-700));
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .brand-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--sage-700);
+            line-height: 1.1;
+        }
+
+        .brand-sub {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .pill-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: var(--radius-pill);
+            background: var(--sage-50);
+            border: 1px solid var(--sage-100);
+            color: var(--sage-700);
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .timer-pill {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: var(--radius-pill);
+            background: var(--terracotta-500);
+            color: #fff;
+            font-size: 0.8rem;
+            font-weight: 800;
+            animation: pulse 1.6s infinite;
+        }
+
+        .timer-pill.active {
+            display: inline-flex;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+
+        .cloud-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: var(--radius-pill);
+            font-size: 0.76rem;
+            font-weight: 800;
+            background: var(--bg-cream-alt);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+        }
+
+        .cloud-badge.online {
+            background: #E3F5EA;
+            border-color: #B4E2C5;
+            color: #1E6B3B;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 6px;
+            padding-bottom: 10px;
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 16px;
+            border-radius: var(--radius-pill);
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .nav-tab:hover {
+            background: var(--bg-cream-alt);
+            color: var(--text-main);
+        }
+
+        .nav-tab.active {
+            background: var(--sage-500);
+            color: #fff;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .nav-badge {
+            background: rgba(255, 255, 255, 0.25);
+            color: inherit;
+            padding: 1px 7px;
+            border-radius: var(--radius-pill);
+            font-size: 0.72rem;
+            font-weight: 800;
+        }
+
+        .nav-tab:not(.active) .nav-badge {
+            background: var(--bg-cream-alt);
+            color: var(--text-main);
+        }
+
+        /* ==========================================================================
+           LAYOUT & CARD
+           ========================================================================== */
+        .main-content {
+            padding: 20px 0 48px;
+        }
+
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+            animation: fadeIn 0.22s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .planner-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .icon-box {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .icon-sage { background: var(--sage-50); color: var(--sage-600); }
+        .icon-terra { background: var(--terracotta-50); color: var(--terracotta-500); }
+
+        .section-label {
+            display: block;
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        /* ==========================================================================
+           BOTTONI, INPUT & CHIP
+           ========================================================================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 16px;
+            border-radius: var(--radius-md);
+            font-size: 0.86rem;
+            font-weight: 700;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .btn:active { transform: scale(0.98); }
+
+        .btn-sm {
+            padding: 7px 12px;
+            font-size: 0.78rem;
+            border-radius: 10px;
+        }
+
+        .btn-primary {
+            background: var(--terracotta-500);
+            color: #fff;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-primary:hover { background: var(--terracotta-600); }
+
+        .btn-sage {
+            background: var(--sage-500);
+            color: #fff;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-sage:hover { background: var(--sage-600); }
+
+        .btn-secondary {
+            background: var(--bg-cream-alt);
+            color: var(--text-main);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .btn-secondary:hover { background: #E7E0D4; }
+
+        .input-field {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-cream);
+            font-size: 0.88rem;
+            outline: none;
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        .input-field:focus {
+            border-color: var(--sage-500);
+            background: #fff;
+        }
+
+        .stepper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-cream);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 6px;
+        }
+
+        .stepper button {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: #fff;
+            border: 1px solid var(--border-subtle);
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--sage-700);
+        }
+
+        .stepper span {
+            font-size: 1.2rem;
+            font-weight: 800;
+        }
+
+        .chip-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .chip {
+            padding: 6px 12px;
+            border-radius: var(--radius-pill);
+            font-size: 0.78rem;
+            font-weight: 700;
+            background: var(--bg-cream);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            transition: all 0.15s ease;
+        }
+
+        .chip:hover {
+            border-color: var(--sage-500);
+            color: var(--sage-700);
+        }
+
+        .chip.active {
+            background: var(--sage-500);
+            border-color: var(--sage-500);
+            color: #fff;
+        }
+
+        .add-form {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .pantry-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .pantry-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: var(--radius-pill);
+            background: var(--sage-50);
+            border: 1px solid var(--sage-100);
+            color: var(--sage-700);
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .pantry-tag.exp-today {
+            background: #FEECEC;
+            border-color: #F5B5B5;
+            color: #A62323;
+        }
+
+        .pantry-tag.exp-week {
+            background: #FFF6E5;
+            border-color: #F2D29B;
+            color: #8F5B00;
+        }
+
+        .pantry-tag .remove-x {
+            color: inherit;
+            opacity: 0.65;
+            font-weight: 800;
+            padding-left: 2px;
+        }
+
+        .pantry-tag .remove-x:hover { opacity: 1; }
+
+        /* ==========================================================================
+           DISCOVER, FILTRI & CARD RICETTE
+           ========================================================================== */
+        .discover-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .view-switcher {
+            display: inline-flex;
+            background: var(--bg-cream-alt);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 3px;
+            gap: 2px;
+        }
+
+        .view-switch-btn {
+            padding: 6px 12px;
+            border-radius: 9px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .view-switch-btn.active {
+            background: #fff;
+            color: var(--sage-700);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .recipes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 16px;
+        }
+
+        .recipe-card {
+            background: var(--surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .recipe-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .badges-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 8px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: var(--radius-pill);
+            font-size: 0.7rem;
+            font-weight: 800;
+        }
+
+        .badge-cuisine { background: var(--bg-cream-alt); color: var(--text-main); }
+        .badge-time { background: #FFF6E5; color: #8F5B00; }
+        .badge-app { background: var(--sage-50); color: var(--sage-700); }
+        .badge-easy { background: #E3F5EA; color: #1E6B3B; border: 1px solid #B4E2C5; }
+        .badge-match-high { background: #E3F5EA; color: #1E6B3B; }
+        .badge-match-mid { background: #FFF6E5; color: #8F5B00; }
+        .badge-waste { background: #FEECEC; color: #A62323; border: 1px solid #F5B5B5; }
+        .badge-budget { background: #EEF3FA; color: #24508A; border: 1px solid #C9DAF0; }
+
+        .recipe-title {
+            font-size: 1.08rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .recipe-desc {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .ing-preview-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .ing-chip {
+            font-size: 0.72rem;
+            padding: 3px 8px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .ing-have { background: #E3F5EA; color: #1E6B3B; }
+        .ing-miss { background: var(--bg-cream-alt); color: var(--text-muted); }
+
+        .recipe-actions {
+            display: flex;
+            gap: 8px;
+            padding-top: 10px;
+            border-top: 1px solid var(--bg-cream-alt);
+        }
+
+        /* ==========================================================================
+           PLANNER SETTIMANALE, MENSILE & BUDGET
+           ========================================================================== */
+        .budget-meter-wrap {
+            background: var(--bg-cream-alt);
+            border-radius: var(--radius-pill);
+            height: 12px;
+            overflow: hidden;
+            margin: 10px 0 6px;
+        }
+
+        .budget-meter-bar {
+            height: 100%;
+            background: var(--sage-500);
+            border-radius: var(--radius-pill);
+            transition: width 0.3s ease, background-color 0.3s ease;
+        }
+
+        .budget-meter-bar.warn { background: var(--amber-500); }
+        .budget-meter-bar.over { background: var(--terracotta-500); }
+
+        .day-card {
+            background: var(--bg-cream);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            margin-bottom: 10px;
+        }
+
+        .day-title {
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: var(--sage-700);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .slots-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .meal-slot {
+            background: #fff;
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 10px;
+        }
+
+        .slot-label {
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .slot-recipe {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 6px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .monthly-calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            margin-top: 12px;
+        }
+
+        .cal-weekday {
+            text-align: center;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            padding-bottom: 6px;
+        }
+
+        .cal-day {
+            background: var(--bg-cream);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 8px 6px;
+            min-height: 76px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            cursor: pointer;
+            transition: border-color 0.15s, background-color 0.15s;
+        }
+
+        .cal-day:hover {
+            border-color: var(--sage-500);
+            background: var(--sage-50);
+        }
+
+        .cal-day.today { border: 2px solid var(--terracotta-500); }
+        .cal-day-num { font-size: 0.78rem; font-weight: 800; }
+        .cal-dot-row { display: flex; flex-wrap: wrap; gap: 3px; font-size: 0.65rem; }
+
+        .cal-meal-mini {
+            background: #fff;
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            padding: 2px 4px;
+            font-size: 0.64rem;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* ==========================================================================
+           LISTA SPESA
+           ========================================================================== */
+        .shopping-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: var(--bg-cream);
+            border: 1px solid var(--border-subtle);
+            margin-bottom: 8px;
+        }
+
+        .shopping-item.checked {
+            opacity: 0.55;
+            text-decoration: line-through;
+        }
+
+        /* ==========================================================================
+           MODALI & TOAST
+           ========================================================================== */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            background: rgba(42, 38, 34, 0.5);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open { display: flex; }
+
+        .modal-box {
+            background: #fff;
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 640px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-subtle);
+            position: sticky;
+            top: 0;
+            background: #fff;
+            z-index: 2;
+        }
+
+        .modal-body { padding: 18px 20px; }
+
+        .modal-foot {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            padding: 14px 20px;
+            border-top: 1px solid var(--border-subtle);
+            background: var(--bg-cream);
+        }
+
+        .step-box {
+            background: var(--bg-cream);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 8px;
+            font-size: 0.88rem;
+        }
+
+        .toast-wrap {
+            position: fixed;
+            bottom: 84px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 80;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .toast {
+            background: var(--sage-700);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: var(--radius-pill);
+            font-size: 0.84rem;
+            font-weight: 700;
+            box-shadow: var(--shadow-md);
+            animation: fadeIn 0.2s ease;
+        }
+
+        /* ==========================================================================
+           NAVIGAZIONE MOBILE INFERIORE (iPHONE + ANDROID)
+           ========================================================================== */
+        .mobile-bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 45;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid var(--border-subtle);
+            padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+            justify-content: space-around;
+            box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.06);
+        }
+
+        .mob-nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            padding: 6px 10px;
+            border-radius: 12px;
+            min-width: 64px;
+        }
+
+        .mob-nav-btn .ico { font-size: 1.2rem; line-height: 1; }
+        .mob-nav-btn.active { color: var(--sage-600); background: var(--sage-50); }
+
+        @media (max-width: 900px) {
+            .grid-2, .planner-grid { grid-template-columns: 1fr; }
+            .slots-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .nav-tabs { display: none; }
+            .mobile-bottom-nav { display: flex; }
+            .main-content { padding-bottom: 96px; }
+            .header-top { height: 60px; }
+            .brand-sub, .pill-badge { display: none; }
+            .cal-day { min-height: 54px; padding: 5px 4px; }
+            .cal-meal-mini { display: none; }
+        }
+
+        @media print {
+            .app-header, .btn, .nav-tabs, .mobile-bottom-nav, .modal-backdrop, .toast-wrap, .no-print { display: none !important; }
+            body { background: #fff; }
+            .card { box-shadow: none; border: 1px solid #ccc; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="app-header">
+        <div class="container">
+            <div class="header-top">
+                <div class="brand">
+                    <div class="brand-logo">🥗</div>
+                    <div>
+                        <div class="brand-title">DispensaChef</div>
+                        <div class="brand-sub">Senza pesce • Senza lattosio • Anti-spreco</div>
+                    </div>
+                </div>
+
+                <div class="header-actions">
+                    <button id="global-timer-pill" class="timer-pill" onclick="stopActiveTimer()" title="Clicca per fermare il timer">
+                        <span>⏱</span>
+                        <span id="global-timer-display">00:00</span>
+                    </button>
+
+                    <button id="cloud-status-btn" class="cloud-badge" onclick="openCloudModal()" title="Sincronizza con il tuo compagno">
+                        <span id="cloud-status-dot">●</span>
+                        <span id="cloud-status-text">Casa Locale</span>
+                    </button>
+
+                    <div class="pill-badge">
+                        <span>👥</span>
+                        <span id="header-servings-badge">2 Persone</span>
+                    </div>
+
+                    <button class="btn btn-secondary btn-sm" onclick="openCustomRecipeModal()">+ Crea</button>
+                </div>
+            </div>
+
+            <nav class="nav-tabs" role="tablist">
+                <button class="nav-tab active" id="tab-btn-pantry" onclick="switchTab('pantry')">
+                    <span>🧺 Dispensa & Profilo</span>
+                    <span class="nav-badge" id="badge-pantry-count">0</span>
+                </button>
+                <button class="nav-tab" id="tab-btn-recipes" onclick="switchTab('recipes')">
+                    <span>🌍 Scopri Ricette</span>
+                    <span class="nav-badge" id="badge-recipes-count">0</span>
+                </button>
+                <button class="nav-tab" id="tab-btn-planner" onclick="switchTab('planner')">
+                    <span>📅 Planner</span>
+                </button>
+                <button class="nav-tab" id="tab-btn-shopping" onclick="switchTab('shopping')">
+                    <span>🛒 Spesa & Budget</span>
+                    <span class="nav-badge" id="badge-shopping-count">0</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- CONTENUTO PRINCIPALE -->
+    <main class="main-content container">
+
+        <!-- SCHEDA 1: DISPENSA & PROFILO -->
+        <section id="view-pantry" class="view-section active">
+            <div class="grid-2">
+                <!-- COLONNA SINISTRA: PROFILO CUCINA -->
+                <div style="display:flex; flex-direction:column; gap:16px;">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title"><span class="icon-box icon-terra">👥</span> Quante Persone?</h2>
+                        </div>
+                        <div class="stepper">
+                            <button type="button" onclick="changeServings(-1)">−</button>
+                            <span id="servings-display">2</span>
+                            <button type="button" onclick="changeServings(1)">+</button>
+                        </div>
+                        <div style="margin-top:14px;">
+                            <span class="section-label">Tipo di pasto</span>
+                            <div class="chip-wrap" id="meal-types-grid"></div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title"><span class="icon-box icon-sage">🍳</span> Strumenti in Cucina</h2>
+                        </div>
+                        <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;">Seleziona solo quello che avete: mostreremo solo ricette fattibili!</p>
+                        <div class="chip-wrap" id="appliances-grid"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title"><span class="icon-box icon-sage">🛡️</span> Regime Alimentare & Budget</h2>
+                        </div>
+                        <div style="background:var(--sage-50); border:1px solid var(--sage-100); border-radius:14px; padding:12px 14px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                            <div>
+                                <div style="font-size:0.84rem; font-weight:800; color:var(--sage-700);">🥛 Solo senza lattosio / delattosati</div>
+                                <div style="font-size:0.74rem; color:var(--text-muted);">Evita la lattasi a casa con sostituzioni automatiche</div>
+                            </div>
+                            <input type="checkbox" id="lactose-free-toggle" onchange="toggleStrictLactoseFree(this.checked)" checked style="width:20px; height:20px; accent-color:var(--sage-500); cursor:pointer;">
+                        </div>
+
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+                            <div>
+                                <label class="section-label" for="budget-weekly-input">Budget Settimana (€)</label>
+                                <input type="number" id="budget-weekly-input" class="input-field" min="10" max="1000" value="75" oninput="updateBudgetSettings()">
+                            </div>
+                            <div>
+                                <label class="section-label" for="budget-monthly-input">Budget Mese (€)</label>
+                                <input type="number" id="budget-monthly-input" class="input-field" min="50" max="4000" value="300" oninput="updateBudgetSettings()">
+                            </div>
+                        </div>
+
+                        <label class="section-label" for="custom-allergies">Ingredienti da escludere sempre:</label>
+                        <input type="text" id="custom-allergies" class="input-field" placeholder="Es. pesce, frutti di mare, crostacei..." oninput="updateCustomAllergies(this.value)">
+                    </div>
+                </div>
+
+                <!-- COLONNA DESTRA: DISPENSA VIRTUALE -->
+                <div class="card">
+                    <div class="card-header" style="border-bottom:1px solid var(--bg-cream-alt); padding-bottom:14px;">
+                        <div>
+                            <h2 class="card-title">🧺 La Tua Dispensa & Scadenze</h2>
+                            <p style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">Segnala i cibi in scadenza: le ricette li metteranno in cima per evitare sprechi!</p>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" onclick="clearPantry()">Svuota</button>
+                    </div>
+
+                    <form class="add-form" onsubmit="handleAddIngredient(event)" style="flex-wrap:wrap;">
+                        <input type="text" id="ingredient-input" class="input-field" style="flex:1; min-width:180px;" placeholder="Ingrediente (es. Pollo, Zucchine, Avocado...)">
+                        <select id="ingredient-expiry-input" class="input-field" style="width:auto; min-width:155px;">
+                            <option value="ok">Scadenza: Normale</option>
+                            <option value="today">⚠️ Scade oggi/domani</option>
+                            <option value="week">⏳ Scade in settimana</option>
+                        </select>
+                        <button type="submit" class="btn btn-sage">+ Aggiungi</button>
+                    </form>
+
+                    <div style="margin-bottom:14px;">
+                        <span class="section-label">Aggiunta rapida per categoria</span>
+                        <div class="chip-wrap" id="suggestion-cats" style="margin-bottom:8px;"></div>
+                        <div class="chip-wrap" id="suggestion-pills"></div>
+                    </div>
+
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px; border-top:1px solid var(--bg-cream-alt); padding-top:14px;">
+                        <span class="section-label" style="margin:0;">In dispensa ora (<span id="pantry-count-text">0</span>)</span>
+                        <span style="font-size:0.75rem; color:var(--sage-600); font-weight:700;">Clicca per ciclare scadenza • ✕ per rimuovere</span>
+                    </div>
+                    <div class="pantry-list" id="pantry-items-container"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCHEDA 2: SCOPRI RICETTE -->
+        <section id="view-recipes" class="view-section">
+            <div class="card" style="margin-bottom:16px;">
+                <div class="discover-toolbar">
+                    <div style="display:flex; gap:8px; flex:1; min-width:220px; flex-wrap:wrap;">
+                        <input type="text" id="recipe-search-input" class="input-field" style="flex:1; min-width:180px;" placeholder="Cerca ricetta o ingrediente (es. pollo, curry, facili...)" oninput="renderDiscover()">
+                        <button class="btn btn-sage btn-sm" id="btn-easy-only" onclick="toggleEasyOnly()">🌱 Solo Facili</button>
+                    </div>
+                    <div class="view-switcher">
+                        <button class="view-switch-btn active" id="mode-btn-matched" onclick="setDiscoverMode('matched')">Migliori per te</button>
+                        <button class="view-switch-btn" id="mode-btn-saved" onclick="setDiscoverMode('saved')">Preferite</button>
+                    </div>
+                </div>
+                <div class="chip-wrap" id="cuisine-filter-bar"></div>
+            </div>
+
+            <div class="recipes-grid" id="recipes-grid"></div>
+        </section>
+
+        <!-- SCHEDA 3: PLANNER SETTIMANALE & MENSILE -->
+        <section id="view-planner" class="view-section">
+            <div class="card">
+                <div class="card-header" style="border-bottom:1px solid var(--bg-cream-alt); padding-bottom:16px; flex-wrap:wrap;">
+                    <div>
+                        <h2 style="font-size:1.25rem; font-weight:800;">📅 Menu Condiviso (Settimana & Mese)</h2>
+                        <p style="font-size:0.82rem; color:var(--text-muted);">Alternanza varia di cucine e proteine, zero pesce, 100% senza lattosio</p>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                        <div class="view-switcher no-print">
+                            <button class="view-switch-btn active" id="planner-view-btn-week" onclick="setPlannerView('week')">Settimana</button>
+                            <button class="view-switch-btn" id="planner-view-btn-month" onclick="setPlannerView('month')">Mese</button>
+                        </div>
+                        <button class="btn btn-primary btn-sm no-print" onclick="generateVariedWeek()">🎲 Genera Settimana</button>
+                        <button class="btn btn-sage btn-sm no-print" onclick="generateVariedMonth()">🗓️ Riempi Mese</button>
+                        <button class="btn btn-secondary btn-sm no-print" onclick="window.print()">🖨️ Stampa</button>
+                        <button class="btn btn-secondary btn-sm no-print" onclick="clearWeeklyPlanner()">Azzera</button>
+                    </div>
+                </div>
+
+                <div id="planner-budget-bar" style="background:var(--bg-cream); border:1px solid var(--border-subtle); border-radius:14px; padding:12px 16px; margin-bottom:16px;">
+                    <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:700; flex-wrap:wrap; gap:6px;">
+                        <span id="planner-budget-label">Spesa stimata settimana: €0</span>
+                        <span id="planner-budget-status" style="color:var(--sage-700);">In linea col budget</span>
+                    </div>
+                    <div class="budget-meter-wrap">
+                        <div id="planner-budget-fill" class="budget-meter-bar" style="width:0%;"></div>
+                    </div>
+                </div>
+
+                <div id="planner-days-list"></div>
+                <div id="planner-month-container" style="display:none;"></div>
+            </div>
+        </section>
+
+        <!-- SCHEDA 4: LISTA SPESA, BUDGET & BACKUP -->
+        <section id="view-shopping" class="view-section">
+            <div class="planner-grid">
+                <div class="card">
+                    <div class="card-header" style="border-bottom:1px solid var(--bg-cream-alt); padding-bottom:14px;">
+                        <div>
+                            <h2 style="font-size:1.2rem; font-weight:800;">🛒 Lista della Spesa & Stima Costi</h2>
+                            <p id="shopping-summary-text" style="font-size:0.8rem; color:var(--text-muted);">0 articoli da acquistare</p>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" onclick="copyShoppingList()">📋 Copia Lista</button>
+                    </div>
+
+                    <div style="background:var(--bg-cream); border:1px solid var(--border-subtle); border-radius:14px; padding:12px 14px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <div>
+                            <div style="font-size:0.75rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Costo stimato da acquistare</div>
+                            <div id="shopping-estimated-cost" style="font-size:1.25rem; font-weight:800; color:var(--sage-700);">€0.00</div>
+                        </div>
+                        <div id="shopping-savings-tip" style="font-size:0.78rem; color:var(--text-muted); max-width:260px;"></div>
+                    </div>
+
+                    <form class="add-form" onsubmit="handleAddManualShopping(event)">
+                        <input type="text" id="manual-shopping-input" class="input-field" placeholder="Aggiungi articolo extra (es. Carta forno, Caffè...)">
+                        <button type="submit" class="btn btn-sage">+ Aggiungi</button>
+                    </form>
+
+                    <div id="shopping-list-container"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 style="font-size:1.1rem; font-weight:800;">☁️ Condivisione & Backup</h2>
+                    </div>
+                    <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:14px;">
+                        Tutti i tuoi dati sono salvati in locale sul dispositivo. Usa <strong>Esporta Backup</strong> per trasferirli tra PC, iPhone e Android, oppure collega una <strong>Casa Condivisa</strong>.
+                    </p>
+                    <div style="display:flex; flex-direction:column; gap:10px;">
+                        <button class="btn btn-primary" onclick="openCloudModal()">☁️ Casa Condivisa (Sync iPhone & Android)</button>
+                        <button class="btn btn-sage" onclick="exportBackupJSON()">⬇️ Esporta Backup Completo (.json)</button>
+                        <label class="btn btn-secondary" style="cursor:pointer;">
+                            ⬆️ Importa Backup da File (.json)
+                            <input type="file" accept=".json" onchange="importBackupJSON(event)" style="display:none;">
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- NAVIGAZIONE MOBILE INFERIORE -->
+    <nav class="mobile-bottom-nav" aria-label="Navigazione mobile">
+        <button class="mob-nav-btn active" id="mob-btn-pantry" onclick="switchTab('pantry')">
+            <span class="ico">🧺</span><span>Dispensa</span>
+        </button>
+        <button class="mob-nav-btn" id="mob-btn-recipes" onclick="switchTab('recipes')">
+            <span class="ico">🌍</span><span>Ricette</span>
+        </button>
+        <button class="mob-nav-btn" id="mob-btn-planner" onclick="switchTab('planner')">
+            <span class="ico">📅</span><span>Planner</span>
+        </button>
+        <button class="mob-nav-btn" id="mob-btn-shopping" onclick="switchTab('shopping')">
+            <span class="ico">🛒</span><span>Spesa</span>
+        </button>
+    </nav>
+
+    <!-- MODALE RICETTA -->
+    <div class="modal-backdrop" id="recipe-modal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3 id="modal-recipe-title" style="font-size:1.15rem; font-weight:800;">Titolo Ricetta</h3>
+                <button onclick="closeRecipeModal()" style="font-size:1.2rem; font-weight:800; color:var(--text-muted);">✕</button>
+            </div>
+            <div class="modal-body" id="modal-recipe-body"></div>
+            <div class="modal-foot">
+                <button class="btn btn-secondary" onclick="closeRecipeModal()">Chiudi</button>
+                <button class="btn btn-primary" onclick="addCurrentModalToPlanner()">+ Aggiungi a Lunedì Cena</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE CREA RICETTA PERSONALIZZATA -->
+    <div class="modal-backdrop" id="custom-recipe-modal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3 style="font-size:1.15rem; font-weight:800;">+ Crea Nuova Ricetta</h3>
+                <button onclick="closeCustomRecipeModal()" style="font-size:1.2rem; font-weight:800; color:var(--text-muted);">✕</button>
+            </div>
+            <form onsubmit="saveCustomRecipe(event)">
+                <div class="modal-body" style="display:flex; flex-direction:column; gap:12px;">
+                    <div>
+                        <label class="section-label" for="cr-title">Nome del piatto</label>
+                        <input type="text" id="cr-title" class="input-field" required placeholder="Es. Pasta della nonna senza lattosio">
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div>
+                            <label class="section-label" for="cr-cuisine">Cucina</label>
+                            <select id="cr-cuisine" class="input-field">
+                                <option value="Italiana">🇮🇹 Italiana</option>
+                                <option value="Britannica">🇬🇧 Britannica</option>
+                                <option value="Americana">🇺🇸 Americana</option>
+                                <option value="Indiana">🇮🇳 Indiana</option>
+                                <option value="Giapponese">🇯🇵 Giapponese</option>
+                                <option value="Cinese">🇨🇳 Cinese</option>
+                                <option value="Messicana">🇲🇽 Messicana</option>
+                                <option value="Marocchina">🇲🇦 Marocchina</option>
+                                <option value="Mediterranea">🇬🇷 Mediterranea</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="section-label" for="cr-time">Tempo (minuti)</label>
+                            <input type="number" id="cr-time" class="input-field" value="20" min="5" max="180">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="section-label" for="cr-ingredients">Ingredienti (uno per riga)</label>
+                        <textarea id="cr-ingredients" class="input-field" rows="4" required placeholder="Pasta integrale&#10;Zucchine&#10;Olio EVO"></textarea>
+                    </div>
+                    <div>
+                        <label class="section-label" for="cr-steps">Passaggi (uno per riga)</label>
+                        <textarea id="cr-steps" class="input-field" rows="4" required placeholder="Cuoci la pasta...&#10;Salta le zucchine..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-foot">
+                    <button type="button" class="btn btn-secondary" onclick="closeCustomRecipeModal()">Annulla</button>
+                    <button type="submit" class="btn btn-sage">Salva Ricetta</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODALE GIORNO MENSILE -->
+    <div class="modal-backdrop" id="month-day-modal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3 id="month-day-modal-title" style="font-size:1.15rem; font-weight:800;">Menu del giorno</h3>
+                <button onclick="closeMonthDayModal()" style="font-size:1.2rem; font-weight:800; color:var(--text-muted);">✕</button>
+            </div>
+            <div class="modal-body" id="month-day-modal-body"></div>
+            <div class="modal-foot">
+                <button class="btn btn-secondary" onclick="closeMonthDayModal()">Chiudi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE CASA CONDIVISA -->
+    <div class="modal-backdrop" id="cloud-modal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3 style="font-size:1.15rem; font-weight:800;">☁️ Casa Condivisa</h3>
+                <button onclick="closeCloudModal()" style="font-size:1.2rem; font-weight:800; color:var(--text-muted);">✕</button>
+            </div>
+            <div class="modal-body" style="display:flex; flex-direction:column; gap:12px;">
+                <p id="cloud-sync-info" style="font-size:0.86rem; color:var(--text-muted);">Stato: <strong>Modalità locale (offline)</strong>.</p>
+                <div style="display:flex; gap:8px;">
+                    <input type="text" id="house-code-input" class="input-field" placeholder="Codice casa (es. CHEF42)" maxlength="8" style="text-transform:uppercase; font-weight:800;">
+                    <button type="button" class="btn btn-secondary" onclick="generateRandomHouseCode()">Genera</button>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-sage" onclick="connectHouseCloud()">Salva Codice</button>
+                    <button type="button" class="btn btn-secondary" onclick="copyInviteLink()">📋 Copia Link Invito</button>
+                    <button type="button" class="btn btn-secondary" id="btn-disconnect-cloud" onclick="disconnectHouseCloud()" style="display:none; color:var(--terracotta-600);">Scollega</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICHE -->
+    <div class="toast-wrap" id="toast-wrap"></div>
+
+    <script>
+        const STORAGE_KEY = 'dispensachef_state_v4';
+        const DAYS_OF_WEEK = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'];
+        const MEAL_TYPES = [
+            { id: 'qualsiasi', label: 'Tutti' },
+            { id: 'colazione', label: 'Colazione' },
+            { id: 'pranzo', label: 'Pranzo' },
+            { id: 'cena', label: 'Cena' },
+            { id: 'lampo', label: 'Lampo <15m' }
+        ];
+
+        // DATABASE RICETTE COMPLETO: 100 RICETTE | 0% PESCE | 100% SENZA LATTOSIO | SALUTARE, ECONOMICO E FACILE
+        const RECIPES_DB = [
+            // --- ITALIANA (28 ricette) ---
+            { id: 'it-1', title: 'Pasta con crema di piselli e menta', cuisine: 'Italiana', mealType: 'pranzo', easy: true, time: 15, baseServings: 2, appliances: ['fornelli'], diets: ['vegetariano', 'senza_lattosio'], estCost: 1.5, tips: 'Si fa con 1 sola pentola schiacciando parte dei piselli con la forchetta.', ingredients: [{ name: 'Pasta integrale', qty: 180, unit: 'g' }, { name: 'Piselli', qty: 200, unit: 'g' }, { name: 'Menta', qty: 6, unit: 'foglie' }, { name: 'Olio EVO', qty: 2, unit: 'cucchiai' }, { name: 'Parmigiano 30 mesi', qty: 20, unit: 'g' }], steps: ['Cuoci la pasta in acqua bollente salata.', 'A 5 minuti dalla fine butta i piselli nella stessa pentola.', 'Scola tenendo un mestolo d\'acqua, schiaccia metà piselli con una forchetta, aggiungi olio, menta e Parmigiano 30 mesi.'] },
+            { id: 'it-2', title: 'Toast gourmet avocado, pomodoro e uovo', cuisine: 'Italiana', mealType: 'colazione', easy: true, time: 10, baseServings: 2, appliances: ['fornelli', 'piastra'], diets: ['vegetariano', 'senza_lattosio'], estCost: 2.3, tips: 'Perfetto anche per un pranzo veloce e super bilanciato.', ingredients: [{ name: 'Pane integrale', qty: 4, unit: 'fette' }, { name: 'Avocado', qty: 1, unit: 'pz' }, { name: 'Uova', qty: 2, unit: 'pz' }, { name: 'Pomodorini', qty: 80, unit: 'g' }, { name: 'Olio EVO', qty: 1, unit: 'cucchiaio' }], steps: ['Tosta le fette di pane in padella o sul tostapane.', 'Schiaccia l\'avocado con un pizzico di sale e spalmalo sul pane.', 'Cuoci le uova in padella per 3 minuti e adagiale sopra con i pomodorini tagliati.'] },
+            { id: 'it-3', title: 'Pollo in padella al limone e rosmarino', cuisine: 'Italiana', mealType: 'cena', easy: true, time: 18, baseServings: 2, appliances: ['fornelli'], diets: ['senza_lattosio'], estCost: 2.7, tips: 'Tenerezza garantita senza bisogno di panna o burro.', ingredients: [{ name: 'Petto di pollo', qty: 300, unit: 'g' }, { name: 'Limone', qty: 1, unit: 'pz' }, { name: 'Olio EVO', qty: 2, unit: 'cucchiai' }, { name: 'Rosmarino', qty: 1, unit: 'rametto' }], steps: ['Taglia il pollo a bocconcini regolari.', 'Cuoci in padella calda con olio e rosmarino per 8 minuti girando spesso.', 'Sfuma con il succo di limone e lascia restringere 2 minuti.'] },
+            { id: 'it-4', title: 'Ceci croccanti in padella alla paprika', cuisine: 'Italiana', mealType: 'lampo', easy: true, time: 12, baseServings: 2, appliances: ['fornelli', 'friggitrice_aria'], diets: ['vegano', 'senza_lattosio'], estCost: 1.2, tips: 'Economici, croccanti e ricchissimi di proteine vegetali.', ingredients: [{ name: 'Ceci', qty: 240, unit: 'g' }, { name: 'Paprika', qty: 1, unit: 'cucchiaino' }, { name: 'Olio EVO', qty: 1, unit: 'cucchiaio' }], steps: ['Scola e asciuga bene i ceci cotti.', 'Saltali in padella con olio e paprika per 10 minuti finché sono dorati e croccanti.'] },
+            { id: 'it-5', title: 'Frittata soffice di zucchine in friggitrice ad aria', cuisine: 'Italiana', mealType: 'cena', easy: true, time: 18, baseServings: 2, appliances: ['friggitrice_aria', 'forno'], diets: ['vegetariano', 'senza_lattosio'], estCost: 1.9, tips: 'Zero schizzi e cottura super leggera.', ingredients: [{ name: 'Uova', qty: 4, unit: 'pz' }, { name: 'Zucchine', qty: 2, unit: 'pz' }, { name: 'Parmigiano 30 mesi', qty: 25, unit: 'g' }, { name: 'Menta', qty: 4, unit: 'foglie' }], steps: ['Grattugia le zucchine e strizzale leggermente.', 'Sbatti le uova con Parmigiano, zucchine, sale e menta.', 'Versa in una teglia da friggitrice ad aria/forno e cuoci a 170°C per 14 minuti.'] },
+            { id: 'it-6', title: 'Pasta e ceci cremosa al rosmarino', cuisine: 'Italiana', mealType: 'cena', easy: true, time: 20, baseServings: 2, appliances: ['fornelli'], diets: ['vegano', 'senza_lattosio'], estCost: 1.4, tips: 'Un grande classico economico, caldo e saziante.', ingredients: [{ name: 'Pasta integrale', qty: 150, unit: 'g' }, { name: 'Ceci', qty: 240, unit: 'g' }, { name: 'Passata di pomodoro', qty: 120, unit: 'g' }, { name: 'Olio EVO', qty: 2, unit: 'cucchiai' }], steps: ['Scalda olio e rosmarino, aggiungi ceci e passata di pomodoro.', 'Schiaccia metà ceci per fare la crema, aggiungi 250 ml di acqua calda.', 'Butta la pasta direttamente nella pentola e cuoci mescolando finché è cremosa.'] },
+            { id: 'it-7', title: 'Pasta alla checca a freddo', cuisine: 'Italiana', mealType: 'pranzo', easy: true, time: 14, baseServings: 2, appliances: ['fornelli'], diets: ['vegetariano', 'senza_lattosio'], estCost: 1.8, tips: 'Freschissima: si condisce direttamente nella ciotola senza soffritti.', ingredients: [{ name: 'Pasta integrale', qty: 180, unit: 'g' }, { name: 'Pomodorini', qty: 200, unit: 'g' }, { name: 'Mozzarella delattosata', qty: 125, unit: 'g' }, { name: 'Olio EVO', qty: 2, unit: 'cucchiai' }, { name: 'Menta', qty: 5, unit: 'foglie' }], steps: ['Cuoci la pasta in acqua salata.', 'Nel frattempo taglia pomodorini e mozzarella delattosata a cubetti in una ciotola.', 'Scola la pasta, versala nella ciotola con olio EVO e menta, mescola e servi.'] },
+            { id: 'it-8', title: 'Ribollita toscana express', cuisine: 'Italiana', mealType: 'cena', easy: true, time: 20, baseServings: 2, appliances: ['fornelli'], diets: ['vegano', 'senza_lattosio'], estCost: 1.5, tips: 'Perfetta per riciclare il pane raffermo e le verdure in frigo.', ingredients: [{ name: 'Fagioli neri', qty: 200, unit: 'g' }, { name: 'Carote', qty: 1, unit: 'pz' }, { name: 'Spinaci', qty: 100, unit: 'g' }, { name: 'Pane integrale', qty: 2, unit: 'fette' }, { name: 'Passata di pomodoro', qty: 150, unit: 'g' }], steps: ['Taglia carote e spinaci e cuocili in pentola con passata, fagioli e 2 bicchieri d\'acqua.', 'Aggiungi il pane integrale a pezzi negli ultimi 5 minuti.', 'Schiaccia leggermente con un cucchiaio e servi con un filo d\'olio EVO.'] },
+            { id: 'it-9', title: 'Pasta e lenticchie in 1 pentola', cuisine: 'Italiana', mealType: 'cena', easy: true, time: 20, baseServings: 2, appliances: ['fornelli'], diets: ['vegano', 'senza_lattosio'], estCost: 1.3, tips: 'Piatto unico bilanciato con proteine vegetali e carboidrati integrali.', ingredients: [{ name: 'Pasta integrale', qty: 150, unit: 'g' }, { name: 'Lenticchie', qty: 240, unit: 'g' }, { name: 'Carote', qty: 1, unit: 'pz' }, { name: 'Olio EVO', qty: 2, unit: 'cucchiai' }], steps: ['Trita la carota e falla appassire 3 minuti in pentola con olio EVO.', 'Aggiungi lenticchie scolate e 300 ml di acqua calda.', 'Porta a bollore, versa la pasta e cuoci mescolando finché diventa cremosa.'] },
+            { id: 'it-10', title: 'Bruschette con crema di ceci e pomodorini', cuisine: 'Italiana', mealType: 'lampo', easy: true, time: 10, baseServings: 2, appliances: ['piastra', 'frullatore'], diets: ['vegano', 'senza_lattosio'], estCost: 1.4, tips: 'Ideale come cena leggera o aperitivo sano fatto in casa.', ingredients: [{ name: 'Pane integrale', qty: 4, unit: 'fette' }, { name: 'Ceci', qty: 180, unit: 'g' }, { name: 'Pomodorini', qty: 120, unit: 'g' }, { name: 'Olio EVO', qty: 2, unit: 'cucchiai' }], steps: ['Tosta le fette di pane sul tostapane o in padella.', 'Frulla (o schiaccia con la forchetta) i ceci con olio EVO, sale e un goccio d\'acqua.', 'Spalma la crema sul pane e completa con pomodorini a dadini.'] },
+            { id: 'it-11', title: 'Straccetti di pollo e zucchine in padella', cuisine: 'Italiana', mealType: 'cena', easy: true, time: 16, baseServings: 2, appliances: ['fornelli'], diets: ['senza_lattosio'], estCost: 2.8, tips: 'Leggerissimo, saporito e con una sola padella da lavare.', ingredients: [{ name: 'Petto di pollo', qty: 280, unit: 'g' }, { name: 'Zucchine', qty: 2, unit: 'pz' }, { name: 'Olio EVO', qty: 2, unit: 'cucchiai' }, { name: 'Limone', qty: 1, unit: 'pz' }], steps: ['Taglia pollo e zucchine a striscioline sottili.', 'Cuoci in padella calda con olio EVO per 10 minuti girando spesso.', 'Spegni il fuoco, aggiungi succo di limone e sale.'] },
+            { id: 'it-12', title: 'Pasta cremosa alle zucchine e Parmigiano 30 mesi', cuisine: 'Italiana', mealType: 'pranzo', easy: true, time: 16, baseServings: 2, appliances: ['fornelli'], diets: ['vegetariano', 'senza_lattosio'], estCost: 1.6, tips: 'Il Parmigiano stagionato oltre 30 mesi è naturalmente privo di lattosio.', ingredients: [{ name: 'Pasta integrale', qty: 180, unit: 'g' }, { name: 'Zucchine', qty: 2, unit: 'pz' }, { name: 'Parmigiano 30 mesi', qty: 30, unit: 'g' }, { name: 'Olio EVO', qty: 2, unit: 'cucchiai' }], steps: ['Cuoci le zucchine a rondelle sottili in padella con olio EVO e un pizzico di sale.', 'Cuoci la pasta al dente e scolala nella padella con un mestolo d\'acqua di cottura.', 'Spegni il fuoco e manteca energicamente con Parmigiano 30 mesi.'] },
+            { id: 'it-13', title: 'Insalata di farro o riso con ceci, carote e limone', cuisine: 'Italiana', mealType: 'pranzo', easy: true, time: 15, baseServings: 2, appliances: ['fornelli'], diets: ['vegano', 'senza_lattosio'], estCost: 1.7, tips: 'Si conserva 3 giorni in frigo, perfetta per la schiscetta.', ingredients: [{ name: 'Riso Basmati', qty: 160, unit: 'g' }, { name: 'Ceci', qty: 180, unit: 'g' }, { name: 'Carote', qty: 1, unit: 'pz' }, { name: 'Limone', qty: 1, unit: 'pz' }, { name: 'Olio EVO', qty: 2, unit: 'cucchiai' }], steps: ['Cuoci il riso e lascialo intiepidire.', 'Taglia le carote a julienne o a dadini piccoli.', 'Unisci riso, ceci e carote in una ciotola e condisci con olio EVO e limone.'] },
+            { id: 'it-14', title: 'Caprese rivisitata con pane integrale e pesto di menta', cuisine: 'Italiana', mealType: 'lampo', easy: true, time: 8, baseServings: 2, appliances: ['freddo'], diets: ['vegetariano', 'senza_lattosio'], estCost: 2.2, tips: 'Zero cottura e freschezza immediata.', ingredients: [{ name: 'Mozzarella delattosata', qty: 200, unit: 'g' }, { name: 'Pomodorini', qty: 200, unit: 'g' }, { name: 'Pane integrale', qty: 2, unit: 'fette' }, { name: 'Menta', qty: 8, unit: 'foglie' }, { name: 'Olio EVO', qty: 2, unit: 'cucchiai' }], steps: ['Affetta mozzarella delattosata e pomodorini.', 'Disponili nel piatto con menta spezzettata a mano, sale e olio EVO.', 'Accompagna con pane integrale.'] },
+            { id: 'it-15', title: 'Frittata in padella di spinaci e patate', cuisine: 'Italiana', mealType: 'cena', easy: true, time: 18, baseServings: 2, appliances: ['fornelli'], diets: ['vegetariano', 'senza_lattosio'], estCost: 1.8, tips: 'Alta, morbida ed economicissima.', ingredients: [{ name: 'Uova', qty: 4, unit: 'pz' }, { name: 'Spinaci', qty: 100, unit: 'g' }, { name: 'Patate dolci', qty: 150, unit: 'g' }, { name: 'Olio EVO', qty: 1, unit: 'cucchiaio' }], steps: ['Taglia le patate dolci a dadini piccolissimi e cuocile in padella con un goccio d\'acqua e olio.', 'Aggiungi gli spinaci e falli appassire 2 minuti.', 'Versa le uova sbattute, copri con coperchio e cuoci 5 minuti per lato a fuoco basso.'] },
+            { id: 'it-16', title: 'Pasta al pomodoro fresco e basilico/menta', cuisine: 'Italiana', mealType: 'pranzo', easy: true, time: 14, baseServings: 2, appliances: ['fornelli'], diets: ['vegano', 'senza_lattosio'], estCost: 1.1, tips: 'Il classico salvacena più economico e amato.', ingredients: [{ name: 'Pasta integrale', qty: 180, unit: 'g' }, { name: 'Passata di pomodoro', qty: 250, unit: 'g' }, { name: 'Olio EVO', qty: 2, unit: 'cucchiai' }, { name: 'Parmigiano 30 mesi', qty: 20, unit: 'g' }], steps: ['Scalda la passata di pomodoro in padella con olio EVO e sale per 8 minuti.', 'Cuoci la pasta integrale al dente.', 'Scola nella padella, aggiungi Parmigiano 30 mesi e servi.'] },
+            { id: 'it-17', title: 'Polpette di lenticchie e avena al forno', cuisine: 'Italiana', mealType: 'cena', easy: true, time: 25, baseServings: 2, appliances: ['forno', 'friggitrice_aria'], diets: ['vegano', 'senza_lattosio'], estCost: 1.6, tips: 'Croccanti fuori e morbide dentro senza frittura.', ingredients: [{ name: 'Lenticchie', qty: 240, unit: 'g' }, { name: 'Fiocchi d\'avena', qty: 50, unit: 'g' }, { name: 'Paprika', qty: 1, unit: 'cucchiaino' }, { name: 'Olio EVO', qty: 1, unit: 'cucchiaio' }], steps: ['Schiaccia bene le lenticchie scolate con una forchetta.', 'Impasta con fiocchi d\'avena, paprika, sale e un cucchiaio d\'olio.', 'Forma delle palline e cuoci a 190°C in forno o friggitrice ad aria per 15 minuti.'] },
+            { id: 'it-18', title: 'Peperoni arrosto in friggitrice ad aria con hummus', cuisine: 'Italiana', mealType: 'cena', easy: true, time: 18, baseServings: 2, appliances: ['friggitrice_aria', 'forno'], diets: ['vegano', 'senza_lattosio'], estCost: 1.9, tips: 'Super colorato e ottimo anche freddo.', ingredients: [{ name: 'Peperoni', qty: 2, unit: 'pz' }, { name: 'Hummus', qty: 100, unit: 'g' }, { name: 'Olio EVO', qty: 1, unit: 'cucchiaio' }], steps: ['Taglia i peperoni a falde e condiscili con olio e sale.', 'Cuoci in friggitrice ad aria/forno a 190°C per 15 minuti.', 'Servi caldi o tiepidi accompagnati da hummus fresco.'] },
+            { id: 'it-19', title: 'Zucchine sabbiose in friggitrice ad aria', cuisine: 'Italiana', mealType: 'lampo', easy: true, time: 15, baseServings: 2, appliances: ['friggitrice_aria', 'forno'], diets: ['vegetariano', 'senza_lattosio'], estCost: 1.3, tips: 'Contorno sfizioso che si prepara da solo.', ingredients: [{ name: 'Zucchine', qty: 2, unit: 'pz' }, { name: 'Parmigiano 30 mesi', qty: 25, unit: 'g' }, { name: 'Fiocchi d\'avena', qty: 30, unit: 'g' }, { name: 'Olio EVO', qty: 1, unit: 'cucchiaio' }], steps: ['Taglia le zucchine a bastoncini e spennellale con olio EVO.', 'Passale in un mix di Parmigiano 30 mesi e fiocchi d\'avena tritati.', 'Cuoci a 185°C per 12 minuti finché sono dorate.'] },
+            { id: 'it-20', title: 'Piadina sfiziosa con pollo, spinaci e hummus', cuisine: 'Italiana', mealType: 'pranzo', easy: true, time: 12, baseServings: 2, appliances: ['fornelli', 'piastra'], diets: ['senza_lattosio'], estCost: 2.5, tips: 'Sostituisce benissimo il panino confezionato.', ingredients: [{ name: 'Piadina', qty: 2, unit: 'pz' }, { name: 'Petto di pollo', qty: 200, unit: 'g' }, { name: 'Spinaci', qty: 60, unit: 'g' }, { name: 'Hummus', qty: 60, unit: 'g' }], steps: ['Cuoci il pollo a striscioline in padella per 7 minuti.', 'Spalma l\'hummus sulle piadine, aggiungi spinaci crudi e pollo caldo.', 'Piega a metà e scalda 1 minuto per lato.'] },
+            { id: 'it-21', title: 'Vellutata express di carote e ceci', cuisine: 'Italiana', mealType: 'cena', easy: true, time: 20, baseServings: 2, appliances: ['fornelli', 'frullatore'], diets: ['vegano', 'senza_lattosio'], estCost: 1.4, tips: 'Cremosa senza panna, scalda e sazia la sera.', ingredients: [{ name: 'Carote', qty: 3, unit: 'pz' }, { name: 'Ceci', qty: 180, unit: 'g' }, { name: 'Olio EVO', qty: 2, unit: 'cucchiai' }, { name: 'Rosmarino', qty: 1, unit: 'rametto' }], steps: ['Taglia le carote a rondelle e cuocile 15 minuti in acqua salata.', 'Aggiungi i ceci gli ultimi 3 minuti.', 'Frulla tutto con un filo d\'olio EVO e servi con pane tostato.'] },
+            { id: 'it-22', title: 'Uova in purgatorio leggere', cuisine: 'Italiana', mealType: 'cena', easy: true, time: 15, baseServings: 2, appliances: ['fornelli'], diets: ['vegetariano', 'senza_lattosio'], estCost: 1.6, tips: 'Piatto napoletano semplicissimo da fare in 1 padella.', ingredients: [{ name: 'Uova', qty: 4, unit: 'pz' }, { name: 'Passata di pomodoro', qty: 250, unit: 'g' }, { name: 'Pane integrale', qty: 2, unit: 'fette' }, { name: 'Olio EVO', qty: 1, unit: 'cucchiaio' }], steps: ['Cuoci la passata di pomodoro in padella con olio e sale per 6 minuti.', 'Apri le uova direttamente nel sugo, copri con coperchio.', 'Cuoci 5 minuti e servi con pane integrale per la scarpetta.'] },
+            { id: 'it-23', title: 'Insalata di ceci, avocado e pomodorini', cuisine: 'Italiana', mealType: 'pranzo', easy: true, time: 8, baseServings: 2, appliances: ['freddo'], diets: ['vegano', 'senza_lattosio'], estCost: 2.1, tips: 'Zero cottura, grassi buoni e fibre.', ingredients: [{ name: 'Ceci', qty: 240, unit: 'g' }, { name: 'Avocado', qty: 1, unit: 'pz' }, { name: 'Pomodorini', qty: 150, unit: 'g' }, { name: 'Limone', qty: 1, unit: 'pz' }], steps: ['Taglia avocado e pomodorini a cubetti.', 'Unisci ai ceci scolati in una ciotola.', 'Condisci con succo di limone, olio EVO e sale.'] },
+            { id: 'it-24', title: 'Pasta integrale con pesto di avocado e limone', cuisine: 'Italiana', mealType: 'pranzo', easy: true, time: 14, baseServings: 2, appliances: ['fornelli', 'frullatore'], diets: ['vegano', 'senza_lattosio'], estCost: 2.1, tips: 'Cremosa come una carbonara vegetale senza latticini.', ingredients: [{ name: 'Pasta integrale', qty: 180, unit: 'g' }, { name: 'Avocado', qty: 1, unit: 'pz' }, { name: 'Limone', qty: 1, unit: 'pz' }, { name: 'Olio EVO', qty: 1, unit: 'cucchiaio' }], steps: ['Cuoci la pasta integrale al dente.', 'Schiaccia l\'avocado con succo di limone, sale e olio EVO.', 'Scola la pasta e manteca a fuoco spento con la crema di avocado.'] },
+            { id: 'it-25', title: 'Yogurt greco senza lattosio con avena e menta', cuisine: 'Italiana', mealType: 'colazione', easy: true, time: 5, baseServings: 2, appliances: ['freddo'], diets: ['vegetariano', 'senza_lattosio'], estCost: 1.4, tips: 'Colazione proteica velocissima.', ingredients: [{ name: 'Yogurt greco senza lattosio', qty: 250, unit: 'g' }, { name: 'Fiocchi d\'avena', qty: 60, unit: 'g' }, { name: 'Menta', qty: 4, unit: 'foglie' }], steps: ['Dividi lo yogurt greco senza lattosio in due ciotole.', 'Aggiungi fiocchi d\'avena e foglie di menta fresca.', 'Mescola e gusta subito.'] },
+            { id: 'it-26', title: 'Patate dolci al forno croccanti al rosmarino', cuisine: 'Italiana', mealType: 'cena', easy: true, time: 25, baseServings: 2, appliances: ['forno', 'friggitrice_aria'], diets: ['vegano', 'senza_lattosio'], estCost: 1.3, tips: 'Più nutrienti delle patate classiche e dolcissime.', ingredients: [{ name: 'Patate dolci', qty: 400, unit: 'g' }, { name: 'Olio EVO', qty: 2, unit: 'cucchiai' }, { name: 'Rosmarino', qty: 1, unit: 'rametto' }, { name: 'Paprika', qty: 1, unit: 'cucchiaino' }], steps: ['Taglia le patate dolci a spicchi sottili.', 'Condisci con olio, sale, rosmarino e paprika.', 'Cuoci in forno o friggitrice ad aria a 200°C per 20 minuti.'] },
+            { id: 'it-27', title: 'Panino tostato con mozzarella delattosata e zucchine', cuisine: 'Italiana', mealType: 'lampo', easy: true, time: 10, baseServings: 2, appliances: ['piastra', 'fornelli'], diets: ['vegetariano', 'senza_lattosio'], estCost: 2.0, tips: 'Filante e 100% senza lattosio.', ingredients: [{ name: 'Pane integrale', qty: 4, unit: 'fette' }, { name: 'Mozzarella delattosata', qty: 125, unit: 'g' }, { name: 'Zucchine', qty: 1, unit: 'pz' }, { name: 'Olio EVO', qty: 1, unit: 'cucchiaio' }], steps: ['Taglia le zucchine a fette sottili e grigliale 3 minuti.', 'Farcisci il pane con zucchine e mozzarella delattosata.', 'Tosta sulla piastra o in padella finché il formaggio fonde.'] },
+            { id: 'it-28', title: 'Pasta e broccoli siciliana facile', cuisine: 'Italiana', mealType: 'pranzo', easy: true, time: 18, baseServings: 2, appliances: ['fornelli'], diets: ['vegano', 'senza_lattosio'], estCost: 1.5, tips: 'Si lessano pasta e broccoli nella stessa identica pentola.', ingredients: [{ name: 'Pasta integrale', qty: 180, unit: 'g' }, { name: 'Broccoli', qty: 250, unit: 'g' }, { name: 'Olio EVO', qty: 2, unit: 'cucchiai' }, { name: 'Parmigiano 30 mesi', qty: 20, unit: 'g' }], steps: ['Cuoci le cimette di broccoli in acqua bollente salata per 5 minuti.', 'Nella stessa acqua butta la pasta e porta a cottura.', 'Scola, schiaccia leggermente i broccoli e condisci con olio EVO e Parmigiano 30 mesi.'] },
+
+            // --- BRITANNICA (9 ricette) ---
+            { id: 'uk-1', title: 'Uova strapazzate soffici con spinaci e pane tostato', cuisine: 'Britannica', mealType: 'colazione', easy: true, time: 10, baseServings: 2, appliances: ['fornelli'], diets: ['vegetariano', 'senza_lattosio'], estCost: 1.8, tips: 'Senza latte né burro: un filo d\'olio EVO le rende cremose.', ingredients: [{ name: 'Uova', qty: 4, unit: 'pz' }, { name: 'Spinaci', qty: 100, unit: 'g' }, { name: 'Pane integrale', qty: 4, unit: 'fette' }, { name: 'Olio EVO', qty: 1, unit: 'cucchiaio' }], steps: ['Fai appassire gli spinaci in padella per 2 minuti.', 'Aggiungi le uova sbattute e cuoci a fuoco dolce mescolando con una spatola.', 'Servi subito sopra il pane integrale tostato.'] },
+            { id: 'uk-2', title: 'Fagioli al forno veloci con pane integrale', cuisine: 'Britannica', mealType: 'colazione', easy: true, time: 12, baseServings: 2, appliances: ['fornelli', 'microonde'], diets: ['vegano', 'senza_lattosio'], estCost: 1.4, tips: 'Versione sana e fatta in casa dei classici Baked Beans.', ingredients: [{ name: 'Fagioli neri', qty: 240, unit: 'g' }, { name: 'Passata di pomodoro', qty: 150, unit: 'g' }, { name: 'Pane integrale', qty: 4, unit: 'fette' }, { name: 'Paprika', qty: 1, unit: 'cucchiaino' }], steps: ['Scalda in padella la passata di pomodoro con paprika e un pizzico di sale.', 'Aggiungi i fagioli e fai cuocere 6 minuti finché la salsa è densa.', 'Servi caldi con pane tostato.'] },
+            { id: 'uk-3', title: 'Porridge britannico caldo al latte d\'avena', cuisine: 'Britannica', mealType: 'colazione', easy: true, time: 8, baseServings: 2, appliances: ['fornelli', 'microonde'], diets: ['vegano', 'senza_lattosio'], estCost: 1.0, tips: 'Colazione caldissima, economica e super saziante.', ingredients: [{ name: 'Fiocchi d\'avena', qty: 100, unit: 'g' }, { name: 'Latte d\'avena', qty: 300, unit: 'ml' }], steps: ['Metti fiocchi d\'avena e latte d\'avena in un pentolino.', 'Cuoci 5 minuti a fuoco medio mescolando sempre finché si addensa.', 'Servi caldo in due ciotole.'] },
+            { id: 'uk-4', title: 'Jacket Potato (patata dolce al forno con fagioli)', cuisine: 'Britannica', mealType: 'cena', easy: true, time: 25, baseServings: 2, appliances: ['microonde', 'forno'], diets: ['vegano', 'senza_lattosio'], estCost: 1.6, tips: 'In microonde si cuoce in 8 minuti invece di 50!', ingredients: [{ name: 'Patate dolci', qty: 2, unit: 'pz' }, { name: 'Fagioli neri', qty: 180, unit: 'g' }, { name: 'Yogurt greco senza lattosio', qty: 60, unit: 'g' }], steps: ['Bucherella le patate con una forchetta e cuocile 8 min in microonde (o 25 min in forno).', 'Tagliale a metà nel senso della lunghezza.', 'Farcisci con fagioli neri caldi e un cucchiaio di yogurt greco senza lattosio.'] },
+            { id: 'uk-5', title: 'Shepherd\'s Pie veloce alle lenticchie', cuisine: 'Britannica', mealType: 'cena', easy: false, time: 30, baseServings: 2, appliances: ['forno', 'fornelli'], diets: ['vegano', 'senza_lattosio'], estCost: 2.0, tips: 'Versione leggera e senza carne rossa del classico britannico.', ingredients: [{ name: 'Lenticchie', qty: 240, unit: 'g' }, { name: 'Patate dolci', qty: 300, unit: 'g' }, { name: 'Carote', qty: 1, unit: 'pz' }, { name: 'Passata di pomodoro', qty: 120, unit: 'g' }], steps: ['Cuoci le patate dolci e schiacciale con un filo d\'olio EVO.', 'Scalda in padella lenticchie, carote a dadini e passata di pomodoro.', 'Metti le lenticchie in una pirofila, copri con la purea di patate e gratina 10 min in forno.'] },
+            { id: 'uk-6', title: 'Colazione inglese light con funghi e pomodori', cuisine: 'Britannica', mealType: 'colazione', easy: true, time: 15, baseServings: 2, appliances: ['fornelli'], diets: ['vegetariano', 'senza_lattosio'], estCost: 2.2, tips: 'Senza salsicce grasse ma con tutto il gusto del brunch.', ingredients: [{ name: 'Uova', qty: 2, unit: 'pz' }, { name: 'Funghi', qty: 150, unit: 'g' }, { name: 'Pomodorini', qty: 120, unit: 'g' }, { name: 'Pane integrale', qty: 2, unit: 'fette' }], steps: ['Salta funghi a fette e pomodorini in padella con olio EVO per 6 minuti.', 'Fai spazio in padella e cuoci le uova.', 'Servi tutto insieme con pane integrale tostato.'] },
+            { id: 'uk-7', title: 'Zuppa britannica di avena e verdure', cuisine: 'Britannica', mealType: 'cena', easy: true, time: 20, baseServings: 2, appliances: ['fornelli'], diets: ['vegano', 'senza_lattosio'], estCost: 1.3, tips: 'L\'avena addensa la zuppa naturalmente senza farina.', ingredients: [{ name: 'Fiocchi d\'avena', qty: 60, unit: 'g' }, { name: 'Carote', qty: 2, unit: 'pz' }, { name: 'Piselli', qty: 100, unit: 'g' }, { name: 'Olio EVO', qty: 1, unit: 'cucchiaio' }], steps: ['Cuoci carote a dadini e piselli in 500 ml di acqua salata per 12 minuti.', 'Aggiungi i fiocchi d\'avena e cuoci altri 5 minuti.', 'Servi con un filo d\'olio EVO.'] },
+            { id: 'uk-8', title: 'Insalata Coronation Chicken leggera', cuisine: 'Britannica', mealType: 'pranzo', easy: true, time: 15, baseServings: 2, appliances: ['fornelli'], diets: ['senza_lattosio'], estCost: 2.6, tips: 'Usiamo yogurt greco senza lattosio al posto della maionese.', ingredients: [{ name: 'Petto di pollo', qty: 250, unit: 'g' }, { name: 'Yogurt greco senza lattosio', qty: 100, unit: 'g' }, { name: 'Curry', qty: 1, unit: 'cucchiaino' }, { name: 'Pane integrale', qty: 2, unit: 'fette' }], steps: ['Cuoci il pollo a cubetti in padella e lascialo intiepidire.', 'Mescola lo yogurt greco senza lattosio con il curry.', 'Unisci il pollo alla salsa e servi sul pane tostato.'] },
+            { id: 'uk-9', title: 'Crumble salato express di verdure e avena', cuisine: 'Britannica', mealType: 'cena', easy: true, time: 25, baseServings: 2, appliances: ['forno', 'friggitrice_aria'], diets: ['vegetariano', 'senza_lattosio'], estCost: 1.7, tips: 'Croccantezza garantita con fiocchi d\'avena e olio.', ingredients: [{ name: 'Zucchine', qty: 2, unit: 'pz' }, { name: 'Pomodorini', qty: 120, unit: 'g' }, { name: 'Fiocchi d\'avena', qty: 60, unit: 'g' }, { name: 'Parmigiano 30 mesi', qty: 20, unit: 'g' }], steps: ['Disponi zucchine e pomodorini tagliati in una pirofila con olio e sale.', 'Copri con un mix di avena e Parmigiano 30 mesi.', 'Cuoci a 190°C per 18 minuti finché è dorato.'] },
+
+            // --- AMERICANA (9 ricette) ---
+            { id: 'us-1', title: 'Overnight Oats senza cottura', cuisine: 'Americana', mealType: 'colazione', easy: true, time: 5, baseServings: 2, appliances: ['freddo'], diets: ['vegano', 'senza_lattosio'], estCost: 1.3, tips: 'Si prepara la sera prima in 5 minuti, zero fornelli!', ingredients: [{ name: 'Fiocchi d\'avena', qty: 100, unit: 'g' }, { name: 'Latte d\'avena', qty: 220, unit: 'ml' }, { name: 'Yogurt greco senza lattosio', qty: 120, unit: 'g' }], steps: ['Mescola avena, latte d\'avena e yogurt in due barattoli.', 'Lascia riposare in frigo tutta la notte.', 'Al mattino servi freddo così com\'è o con frutta fresca.'] },
+            { id: 'us-2', title: 'Wrap di pollo, lattuga e yogurt senza lattosio', cuisine: 'Americana', mealType: 'pranzo', easy: true, time: 15, baseServings: 2, appliances: ['fornelli', 'piastra'], diets: ['senza_lattosio'], estCost: 2.8, tips: 'Comodissimo da preparare in anticipo e portare fuori.', ingredients: [{ name: 'Piadina', qty: 2, unit: 'pz' }, { name: 'Petto di pollo', qty: 220, unit: 'g' }, { name: 'Yogurt greco senza lattosio', qty: 80, unit: 'g' }, { name: 'Pomodorini', qty: 80, unit: 'g' }], steps: ['Cuoci i bocconcini di pollo in padella con un filo d\'olio per 8 minuti.', 'Spalma lo yogurt greco senza lattosio sulle piadine.', 'Farcisci con pollo e pomodorini, arrotola e scalda 1 minuto in padella.'] },
+            { id: 'us-3', title: 'Pancakes leggeri di avena senza lattosio', cuisine: 'Americana', mealType: 'colazione', easy: true, time: 12, baseServings: 2, appliances: ['fornelli', 'frullatore'], diets: ['vegetariano', 'senza_lattosio'], estCost: 1.4, tips: 'Soffici e senza burro né latte vaccino.', ingredients: [{ name: 'Fiocchi d\'avena', qty: 100, unit: 'g' }, { name: 'Uova', qty: 2, unit: 'pz' }, { name: 'Latte d\'avena', qty: 100, unit: 'ml' }], steps: ['Frulla avena, uova e latte d\'avena fino a ottenere una pastella liscia.', 'Versa un mestolino alla volta in padella antiaderente calda.', 'Cuoci 2 minuti per lato finché compaiono le bollicine.'] },
+            { id: 'us-4', title: 'Patate dolci ripiene di fagioli neri e avocado', cuisine: 'Americana', mealType: 'cena', easy: true, time: 20, baseServings: 2, appliances: ['microonde', 'forno'], diets: ['vegano', 'senza_lattosio'], estCost: 2.0, tips: 'Colorato, saziante e ricchissimo di potassio.', ingredients: [{ name: 'Patate dolci', qty: 2, unit: 'pz' }, { name: 'Fagioli neri', qty: 180, unit: 'g' }, { name: 'Avocado', qty: 1, unit: 'pz' }, { name: 'Paprika', qty: 1, unit: 'cucchiaino' }], steps: ['Cuoci le patate dolci 8 min in microonde o 25 min in forno.', 'Aprili a metà e farcisci con fagioli neri conditi con paprika.', 'Completa con cubetti di avocado fresco.'] },
+            { id: 'us-5', title: 'Bowl americana di pollo grigliato e riso', cuisine: 'Americana', mealType: 'pranzo', easy: true, time: 18, baseServings: 2, appliances: ['fornelli'], diets: ['senza_lattosio'], estCost: 2.9, tips: 'Una ciotola unica equilibrata con carboidrati, proteine e verdure.', ingredients: [{ name: 'Riso Basmati', qty: 160, unit: 'g' }, { name: 'Petto di pollo', qty: 260, unit: 'g' }, { name: 'Avocado', qty: 1, unit: 'pz' }, { name: 'Pomodorini', qty: 100, unit: 'g' }], steps: ['Cuoci il riso basmati e dividilo in due ciotole.', 'Griglia il petto di pollo in padella con un pizzico di paprika.', 'Disponi pollo, avocado a fette e pomodorini sopra il riso.'] },
+            { id: 'us-6', title: 'Coleslaw croccante allo yogurt senza lattosio', cuisine: 'Americana', mealType: 'lampo', easy: true, time: 8, baseServings: 2, appliances: ['freddo'], diets: ['vegetariano', 'senza_lattosio'], estCost: 1.2, tips: 'Versione light della celebre insalata americana.', ingredients: [{ name: 'Carote', qty: 2, unit: 'pz' }, { name: 'Cetrioli', qty: 1, unit: 'pz' }, { name: 'Yogurt greco senza lattosio', qty: 100, unit: 'g' }, { name: 'Limone', qty: 1, unit: 'pz' }], steps: ['Taglia carote e cetrioli a bastoncini sottili.', 'Condisci con yogurt greco senza lattosio, succo di limone e sale.', 'Lascia riposare 5 minuti prima di servire.'] },
+            { id: 'us-7', title: 'Pollo croccante alla paprika in friggitrice ad aria', cuisine: 'Americana', mealType: 'cena', easy: true, time: 18, baseServings: 2, appliances: ['friggitrice_aria', 'forno'], diets: ['senza_lattosio'], estCost: 2.6, tips: 'Sembra fritto ma usa solo 1 cucchiaio d\'olio.', ingredients: [{ name: 'Petto di pollo', qty: 300, unit: 'g' }, { name: 'Fiocchi d\'avena', qty: 40, unit: 'g' }, { name: 'Paprika', qty: 1, unit: 'cucchiaino' }, { name: 'Olio EVO', qty: 1, unit: 'cucchiaio' }], steps: ['Taglia il pollo a bastoncini e ungilo con olio EVO.', 'Passalo in un mix di fiocchi d\'avena tritati e paprika.', 'Cuoci in friggitrice ad aria a 190°C per 14 minuti.'] },
+            { id: 'us-8', title: 'Frittata di albumi/uova con funghi e spinaci', cuisine: 'Americana', mealType: 'colazione', easy: true, time: 12, baseServings: 2, appliances: ['fornelli'], diets: ['vegetariano', 'senza_lattosio'], estCost: 1.9, tips: 'Ispirata ai diner americani ma molto più leggera.', ingredients: [{ name: 'Uova', qty: 4, unit: 'pz' }, { name: 'Funghi', qty: 120, unit: 'g' }, { name: 'Spinaci', qty: 80, unit: 'g' }, { name: 'Olio EVO', qty: 1, unit: 'cucchiaio' }], steps: ['Rosola funghi e spinaci in padella per 4 minuti.', 'Versa le uova sbattute e cuoci 4 minuti per lato.', 'Piega a metà e servi calda.'] },
+            { id: 'us-9', title: 'Avocado Smash su piadina croccante', cuisine: 'Americana', mealType: 'lampo', easy: true, time: 8, baseServings: 2, appliances: ['piastra', 'fornelli'], diets: ['vegano', 'senza_lattosio'], estCost: 2.0, tips: 'Pranzo o merenda salata super sfiziosa.', ingredients: [{ name: 'Piadina', qty: 2, unit: 'pz' }, { name: 'Avocado', qty: 1, unit: 'pz' }, { name: 'Pomodorini', qty: 100, unit: 'g' }, { name: 'Limone', qty: 1, unit: 'pz' }], steps: ['Rendi croccanti le piadine in padella calda.', 'Schiaccia l\'avocado con succo di limone e sale.', 'Spalma sopra e aggiungi pomodorini tagliati.'] },
+
+            // --- INDIANA (9 ricette) ---
+            { id: 'in-1', title: 'Riso basmati giallo al curry con piselli (1 pentola)', cuisine: 'Indiana', mealType: 'pranzo', easy: true, time: 18, baseServings: 2, appliances: ['fornelli'], diets: ['vegano', 'senza_lattosio'], estCost: 1.5, tips: 'Profumatissimo, economico e sporchi solo una pentola.', ingredients: [{ name: 'Riso Basmati', qty: 160, unit: 'g' }, { name: 'Piselli', qty: 120, unit: 'g' }, { name: 'Curry', qty: 2, unit: 'cucchiaini' }, { name: 'Olio EVO', qty: 1, unit: 'cucchiaio' }], steps: ['Scalda olio e curry per 30 secondi in una pentola.', 'Aggiungi riso, piselli e il doppio del volume di acqua calda.', 'Copri e cuoci a fuoco basso per 12 minuti finché l\'acqua è assorbita.'] },
+            { id: 'in-2', title: 'Lenticchie veloci al pomodoro e cumino', cuisine: 'Indiana', mealType: 'cena', easy: true, time: 20, baseServings: 2, appliances: ['fornelli'], diets: ['vegano', 'senza_lattosio'], estCost: 1.4, tips: 'Ispirato al Dahl indiano ma super semplice da replicare.', ingredients: [{ name: 'Lenticchie', qty: 240, unit: 'g' }, { name: 'Passata di pomodoro', qty: 180, unit: 'g' }, { name: 'Cumino', qty: 1, unit: 'cucchiaino' }, { name: 'Curry', qty: 1, unit: 'cucchiaino' }], steps: ['Fai soffriggere leggermente le spezie con un filo d\'olio.', 'Versa lenticchie e passata con mezzo bicchiere d\'acqua.', 'Cuoci 12 minuti finché diventa una crema saporita.'] },
+            { id: 'in-3', title: 'Chana Masala veloce (curry di ceci)', cuisine: 'Indiana', mealType: 'cena', easy: true, time: 18, baseServings: 2, appliances: ['fornelli'], diets: ['vegano', 'senza_lattosio'], estCost: 1.5, tips: 'Senza panna: la cremosità la danno i ceci schiacciati.', ingredients: [{ name: 'Ceci', qty: 240, unit: 'g' }, { name: 'Passata di pomodoro', qty: 180, unit: 'g' }, { name: 'Curry', qty: 1, unit: 'cucchiaino' }, { name: 'Cumino', qty: 1, unit: 'cucchiaino' }], steps: ['Scalda olio e spezie per 30 secondi.', 'Aggiungi ceci scolati e passata di pomodoro.', 'Cuoci 12 minuti schiacciando qualche cece per addensare la salsa.'] },
+            { id: 'in-4', title: 'Pollo al curry leggero allo yogurt senza lattosio', cuisine: 'Indiana', mealType: 'cena', easy: true, time: 20, baseServings: 2, appliances: ['fornelli'], diets: ['senza_lattosio'], estCost: 2.8, tips: 'Cremoso come al ristorante indiano ma leggero e digeribile.', ingredients: [{ name: 'Petto di pollo', qty: 280, unit: 'g' }, { name: 'Yogurt greco senza lattosio', qty: 100, unit: 'g' }, { name: 'Curry', qty: 2, unit: 'cucchiaini' }, { name: 'Riso Basmati', qty: 150, unit: 'g' }], steps: ['Cuoci il riso basmati a parte.', 'Rosola il pollo a cubetti in padella con olio e curry per 8 minuti.', 'Spegni il fuoco e aggiungi lo yogurt greco senza lattosio mescolando per creare la crema.'] },
+            { id: 'in-5', title: 'Chana Palak (curry di ceci e spinaci)', cuisine: 'Indiana', mealType: 'cena', easy: true, time: 18, baseServings: 2, appliances: ['fornelli'], diets: ['vegano', 'senza_lattosio'], estCost: 1.6, tips: 'Ricchissimo di ferro e pronto in meno di 20 minuti.', ingredients: [{ name: 'Ceci', qty: 240, unit: 'g' }, { name: 'Spinaci', qty: 150, unit: 'g' }, { name: 'Curry', qty: 1, unit: 'cucchiaino' }, { name: 'Olio EVO', qty: 1, unit: 'cucchiaio' }], steps: ['Fai appassire gli spinaci in padella con olio e curry.', 'Aggiungi i ceci e mezzo bicchiere d\'acqua.', 'Cuoci 8 minuti finché il sugo si restringe.'] },
+            { id: 'in-6', title: 'Riso Biryani express di verdure', cuisine: 'Indiana', mealType: 'pranzo', easy: true, time: 20, baseServings: 2, appliances: ['fornelli'], diets: ['vegano', 'senza_lattosio'], estCost: 1.7, tips: 'Pieno di verdure colorate e profumato alle spezie.', ingredients: [{ name: 'Riso Basmati', qty: 160, unit: 'g' }, { name: 'Carote', qty: 1, unit: 'pz' }, { name: 'Piselli', qty: 100, unit: 'g' }, { name: 'Curry', qty: 1, unit: 'cucchiaino' }, { name: 'Cumino', qty: 1, unit: 'cucchiaino' }], steps: ['Rosola carote a dadini e piselli con olio, curry e cumino.', 'Aggiungi riso basmati e 320 ml d\'acqua calda.', 'Copri e cuoci 12 minuti a fiamma bassa.'] },
+            { id: 'in-7', title: 'Pollo Tandoori veloce in friggitrice ad aria', cuisine: 'Indiana', mealType: 'cena', easy: true, time: 18, baseServings: 2, appliances: ['friggitrice_aria', 'forno'], diets: ['senza_lattosio'], estCost: 2.7, tips: 'La marinatura allo yogurt senza lattosio lo lascia morbidissimo.', ingredients: [{ name: 'Petto di pollo', qty: 300, unit: 'g' }, { name: 'Yogurt greco senza lattosio', qty: 80, unit: 'g' }, { name: 'Paprika', qty: 1, unit: 'cucchiaino' }, { name: 'Cumino', qty: 1, unit: 'cucchiaino' }], steps: ['Mescola pollo a bocconcini con yogurt senza lattosio, paprika e cumino.', 'Cuoci in friggitrice ad aria o forno a 190°C per 14 minuti.', 'Servi con riso basmati o insalata.'] },
+            { id: 'in-8', title: 'Raita fresca di cetrioli e menta (senza lattosio)', cuisine: 'Indiana', mealType: 'lampo', easy: true, time: 5, baseServings: 2, appliances: ['freddo'], diets: ['vegetariano', 'senza_lattosio'], estCost: 1.3, tips: 'Ottima salsa fresca per accompagnare qualsiasi piatto speziato.', ingredients: [{ name: 'Yogurt greco senza lattosio', qty: 180, unit: 'g' }, { name: 'Cetrioli', qty: 1, unit: 'pz' }, { name: 'Menta', qty: 5, unit: 'foglie' }, { name: 'Cumino', qty: 1, unit: 'cucchiaino' }], steps: ['Grattugia il cetriolo e strizzalo leggermente.', 'Mescolalo con yogurt greco senza lattosio, menta tritata e cumino.', 'Servi fredda con piadina o riso.'] },
+            { id: 'in-9', title: 'Tofu al curry e broccoli in padella', cuisine: 'Indiana', mealType: 'cena', easy: true, time: 18, baseServings: 2, appliances: ['fornelli'], diets: ['vegano', 'senza_lattosio'], estCost: 2.2, tips: 'Piatto proteico leggero e super profumato.', ingredients: [{ name: 'Tofu', qty: 250, unit: 'g' }, { name: 'Broccoli', qty: 200, unit: 'g' }, { name: 'Curry', qty: 2, unit: 'cucchiaini' }, { name: 'Olio EVO', qty: 1, unit: 'cucchiaio' }], steps: ['Taglia il tofu a cubetti e rosolalo in padella con olio EVO.', 'Aggiungi cimette di broccoli, curry e mezzo bicchiere d\'acqua.', 'Copri e cuoci 10 minuti.'] },
+
+            // --- GIAPPONESE (9 ricette) ---
+            { id: 'jp-1', title: 'Riso bianco con uovo e salsa di soia', cuisine: 'Giapponese', mealType: 'lampo', easy: true, time: 12, baseServings: 2, appliances: ['fornelli'], diets: ['vegetariano', 'senza_lattosio'], estCost: 1.4, tips: 'Il comfort food giapponese più facile del mondo.', ingredients: [{ name: 'Riso Basmati', qty: 160, unit: 'g' }, { name: 'Uova', qty: 2, unit: 'pz' }, { name: 'Salsa di soia', qty: 2, unit: 'cucchiai' }, { name: 'Olio EVO', qty: 1, unit: 'cucchiaio' }], steps: ['Cuoci il riso e dividilo in due ciotole.', 'Cuoci le uova all\'occhio di bue lasciando il tuorlo morbido.', 'Adagia l\'uovo sul riso caldo e condisci con salsa di soia.'] },
+            { id: 'jp-2', title: 'Tofu saltato semplice con salsa di soia e sesamo', cuisine: 'Giapponese', mealType: 'cena', easy: true, time: 15, baseServings: 2, appliances: ['fornelli'], diets: ['vegano', 'senza_lattosio'], estCost: 2.1, tips: 'Leggero, ricco di proteine e pronto in padella.', ingredients: [{ name: 'Tofu', qty: 250, unit: 'g' }, { name: 'Broccoli', qty: 200, unit: 'g' }, { name: 'Salsa di soia', qty: 2, unit: 'cucchiai' }, { name: 'Olio EVO', qty: 1, unit: 'cucchiaio' }], steps: ['Taglia il tofu a cubetti e asciugalo bene con carta da cucina.', 'Rosola tofu e cimette di broccoli in padella per 8 minuti.', 'Sfuma con salsa di soia e lascia caramellare 2 minuti.'] },
+            { id: 'jp-3', title: 'Chicken Teriyaki express in padella', cuisine: 'Giapponese', mealType: 'cena', easy: true, time: 16, baseServings: 2, appliances: ['fornelli'], diets: ['senza_lattosio'], estCost: 2.7, tips: 'La salsa di soia glassa naturalmente il pollo.', ingredients: [{ name: 'Petto di pollo', qty: 280, unit: 'g' }, { name: 'Salsa di soia', qty: 3, unit: 'cucchiai' }, { name: 'Riso Basmati', qty: 150, unit: 'g' }, { name: 'Olio EVO', qty: 1, unit: 'cucchiaio' }], steps: ['Cuoci il riso a parte.', 'Rosola il pollo a bocconcini in padella con un filo d\'olio.', 'Versa la salsa di soia con un goccio d\'acqua e cuoci 3 minuti finché diventa lucido.'] },
+            { id: 'jp-4', title: 'Ramen veloce di verdure, funghi e uovo sodo', cuisine: 'Giapponese', mealType: 'cena', easy: true, time: 18, baseServings: 2, appliances: ['fornelli'], diets: ['vegetariano', 'senza_lattosio'], estCost: 2.0, tips: 'Confortante, caldo e facilissimo da replicare.', ingredients: [{ name: 'Noodles', qty: 150, unit: 'g' }, { name: 'Uova', qty: 2, unit: 'pz' }, { name: 'Funghi', qty: 120, unit: 'g' }, { name: 'Spinaci', qty: 60, unit: 'g' }, { name: 'Salsa di soia', qty: 3, unit: 'cucchiai' }], steps: ['Porta a bollore 600 ml di acqua con salsa di soia e funghi a fette.', 'Cuoci i noodles direttamente nel brodo e aggiungi gli spinaci.', 'Servi con un uovo sodo tagliato a metà per porzione.'] },
+            { id: 'jp-5', title: 'Edamame saltati con salsa di soia e limone', cuisine: 'Giapponese', mealType: 'lampo', easy: true, time: 8, baseServings: 2, appliances: ['fornelli', 'microonde'], diets: ['vegano', 'senza_lattosio'], estCost: 1.9, tips: 'Snack proteico giapponese pronto in pochi minuti.', ingredients: [{ name: 'Edamame', qty: 250, unit: 'g' }, { name: 'Salsa di soia', qty: 2, unit: 'cucchiai' }, { name: 'Limone', qty: 1, unit: 'pz' }], steps: ['Cuoci gli edamame per 5 minuti in acqua bollente o microonde.', 'Saltali 2 minuti in padella con salsa di soia.', 'Servi con una spruzzata di succo di limone.'] },
+            { id: 'jp-6', title: 'Yakisoba express (noodles saltati con pollo e carote)', cuisine: 'Giapponese', mealType: 'pranzo', easy: true, time: 16, baseServings: 2, appliances: ['fornelli'], diets: ['senza_lattosio'], estCost: 2.5, tips: 'Un piatto unico super saporito in una sola padella.', ingredients: [{ name: 'Noodles', qty: 160, unit: 'g' }, { name: 'Petto di pollo', qty: 200, unit: 'g' }, { name: 'Carote', qty: 1, unit: 'pz' }, { name: 'Salsa di soia', qty: 3, unit: 'cucchiai' }], steps: ['Cuoci il pollo a striscioline e le carote a bastoncini in padella.', 'Cuoci i noodles secondo la confezione e scolali in padella.', 'Condisci con salsa di soia e salta 2 minuti.'] },
+            { id: 'jp-7', title: 'Donburi di tofu croccante e avocado', cuisine: 'Giapponese', mealType: 'pranzo', easy: true, time: 15, baseServings: 2, appliances: ['fornelli'], diets: ['vegano', 'senza_lattosio'], estCost: 2.4, tips: 'Una poke bowl vegetariana semplice ed equilibrata.', ingredients: [{ name: 'Riso Basmati', qty: 160, unit: 'g' }, { name: 'Tofu', qty: 200, unit: 'g' }, { name: 'Avocado', qty: 1, unit: 'pz' }, { name: 'Salsa di soia', qty: 2, unit: 'cucchiai' }], steps: ['Cuoci il riso e distribuiscilo in due ciotole.', 'Rosola i cubetti di tofu in padella finché sono dorati.', 'Completa la ciotola con avocado a fette e salsa di soia.'] },
+            { id: 'jp-8', title: 'Oyakodon semplice (ciotola di riso, pollo e uovo)', cuisine: 'Giapponese', mealType: 'cena', easy: true, time: 18, baseServings: 2, appliances: ['fornelli'], diets: ['senza_lattosio'], estCost: 2.6, tips: 'Uno dei piatti più amati delle famiglie giapponesi.', ingredients: [{ name: 'Riso Basmati', qty: 160, unit: 'g' }, { name: 'Petto di pollo', qty: 220, unit: 'g' }, { name: 'Uova', qty: 2, unit: 'pz' }, { name: 'Salsa di soia', qty: 2, unit: 'cucchiai' }], steps: ['Cuoci il riso a parte.', 'Cuoci il pollo in padella con salsa di soia e un goccio d\'acqua.', 'Versa le uova leggermente sbattute sopra il pollo, copri 2 minuti e adagia sul riso.'] },
+            { id: 'jp-9', title: 'Insalata giapponese di cetrioli (Sunomono)', cuisine: 'Giapponese', mealType: 'lampo', easy: true, time: 6, baseServings: 2, appliances: ['freddo'], diets: ['vegano', 'senza_lattosio'], estCost: 1.0, tips: 'Contorno freschissimo senza cottura.', ingredients: [{ name: 'Cetrioli', qty: 2, unit: 'pz' }, { name: 'Salsa di soia', qty: 2, unit: 'cucchiai' }, { name: 'Limone', qty: 1, unit: 'pz' }], steps: ['Taglia i cetrioli a fettine sottilissime.', 'Condisci con salsa di soia e succo di limone.', 'Lascia riposare 5 minuti e servi.'] },
+
+            // --- CINESE (9 ricette) ---
+            { id: 'cn-1', title: 'Noodles veloci con verdure miste e salsa di soia', cuisine: 'Cinese', mealType: 'pranzo', easy: true, time: 15, baseServings: 2, appliances: ['fornelli'], diets: ['vegano', 'senza_lattosio'], estCost: 1.9, tips: 'Perfetto come svuota-frigo con qualsiasi verdura avete.', ingredients: [{ name: 'Noodles', qty: 160, unit: 'g' }, { name: 'Carote', qty: 1, unit: 'pz' }, { name: 'Zucchine', qty: 1, unit: 'pz' }, { name: 'Salsa di soia', qty: 3, unit: 'cucchiai' }], steps: ['Taglia le verdure a bastoncini sottili e saltale in padella 5 minuti.', 'Cuoci i noodles secondo la confezione e scolali direttamente in padella.', 'Condisci con salsa di soia e salta 2 minuti a fuoco vivace.'] },
+            { id: 'cn-2', title: 'Uova e pomodori in padella (Fanqie Chao Dan)', cuisine: 'Cinese', mealType: 'lampo', easy: true, time: 10, baseServings: 2, appliances: ['fornelli'], diets: ['vegetariano', 'senza_lattosio'], estCost: 1.6, tips: 'Piatto casalingo cinese semplicissimo e super sfizioso.', ingredients: [{ name: 'Uova', qty: 4, unit: 'pz' }, { name: 'Pomodorini', qty: 250, unit: 'g' }, { name: 'Olio EVO', qty: 1, unit: 'cucchiaio' }], steps: ['Strapazza velocemente le uova in padella e mettile da parte.', 'Nella stessa padella cuoci i pomodorini tagliati a metà per 4 minuti.', 'Riunisci le uova ai pomodori, sala e servi caldo.'] },
+            { id: 'cn-3', title: 'Riso alla cantonese leggero con piselli e uova', cuisine: 'Cinese', mealType: 'pranzo', easy: true, time: 16, baseServings: 2, appliances: ['fornelli'], diets: ['vegetariano', 'senza_lattosio'], estCost: 1.6, tips: 'Ottimo per riciclare il riso avanzato del giorno prima.', ingredients: [{ name: 'Riso Basmati', qty: 160, unit: 'g' }, { name: 'Uova', qty: 2, unit: 'pz' }, { name: 'Piselli', qty: 120, unit: 'g' }, { name: 'Salsa di soia', qty: 2, unit: 'cucchiai' }], steps: ['Cuoci il riso e i piselli insieme.', 'Strapazza le uova in padella e aggiungi riso e piselli.', 'Salta 3 minuti con salsa di soia e servi.'] },
+            { id: 'cn-4', title: 'Pollo e broccoli in padella alla salsa di soia', cuisine: 'Cinese', mealType: 'cena', easy: true, time: 18, baseServings: 2, appliances: ['fornelli'], diets: ['senza_lattosio'], estCost: 2.7, tips: 'Leggerissimo, proteico e pronto in una sola padella.', ingredients: [{ name: 'Petto di pollo', qty: 280, unit: 'g' }, { name: 'Broccoli', qty: 200, unit: 'g' }, { name: 'Salsa di soia', qty: 3, unit: 'cucchiai' }, { name: 'Olio EVO', qty: 1, unit: 'cucchiaio' }], steps: ['Cuoci le cimette di broccoli in padella con un goccio d\'acqua per 5 minuti.', 'Aggiungi il pollo a bocconcini e rosola 7 minuti.', 'Sfuma con salsa di soia e servi caldo.'] },
+            { id: 'cn-5', title: 'Wok di tofu e peperoni colorati', cuisine: 'Cinese', mealType: 'cena', easy: true, time: 16, baseServings: 2, appliances: ['fornelli'], diets: ['vegano', 'senza_lattosio'], estCost: 2.1, tips: 'Ricco di vitamina C e proteine vegetali.', ingredients: [{ name: 'Tofu', qty: 250, unit: 'g' }, { name: 'Peperoni', qty: 1, unit: 'pz' }, { name: 'Salsa di soia', qty: 2, unit: 'cucchiai' }, { name: 'Olio EVO', qty: 1, unit: 'cucchiaio' }], steps: ['Taglia tofu e peperoni a cubetti.', 'Salta tutto in padella calda con olio EVO per 10 minuti.', 'Insaporisci con salsa di soia e servi.'] },
+            { id: 'cn-6', title: 'Pollo al limone stile cinese leggero', cuisine: 'Cinese', mealType: 'cena', easy: true, time: 18, baseServings: 2, appliances: ['fornelli'], diets: ['senza_lattosio'], estCost: 2.6, tips: 'Niente frittura pesante, ma tutto l\'aroma agrodolce.', ingredients: [{ name: 'Petto di pollo', qty: 280, unit: 'g' }, { name: 'Limone', qty: 1, unit: 'pz' }, { name: 'Salsa di soia', qty: 1, unit: 'cucchiaio' }, { name: 'Olio EVO', qty: 1, unit: 'cucchiaio' }], steps: ['Rosola il pollo a bocconcini in padella fino a doratura.', 'Aggiungi succo di limone, un goccio d\'acqua e poca salsa di soia.', 'Lascia glassare 3 minuti e servi.'] },
+            { id: 'cn-7', title: 'Riso saltato integrale con edamame e carote', cuisine: 'Cinese', mealType: 'pranzo', easy: true, time: 16, baseServings: 2, appliances: ['fornelli'], diets: ['vegano', 'senza_lattosio'], estCost: 1.9, tips: 'Super colorato e ricco di proteine verdi.', ingredients: [{ name: 'Riso Basmati', qty: 160, unit: 'g' }, { name: 'Edamame', qty: 150, unit: 'g' }, { name: 'Carote', qty: 1, unit: 'pz' }, { name: 'Salsa di soia', qty: 2, unit: 'cucchiai' }], steps: ['Cuoci il riso e gli edamame.', 'Salta le carote a dadini in padella con olio EVO.', 'Unisci riso ed edamame, condisci con salsa di soia e salta 2 minuti.'] },
+            { id: 'cn-8', title: 'Funghi saltati alla salsa di soia e aglio/spezie', cuisine: 'Cinese', mealType: 'lampo', easy: true, time: 12, baseServings: 2, appliances: ['fornelli'], diets: ['vegano', 'senza_lattosio'], estCost: 1.5, tips: 'Contorno velocissimo che sta bene con riso o pollo.', ingredients: [{ name: 'Funghi', qty: 250, unit: 'g' }, { name: 'Salsa di soia', qty: 2, unit: 'cucchiai' }, { name: 'Olio EVO', qty: 1, unit: 'cucchiaio' }], steps: ['Taglia i funghi a fette spesse.', 'Cuoci in padella vivace con olio per 7 minuti.', 'Sfuma con salsa di soia e servi subito.'] },
+            { id: 'cn-9', title: 'Noodles in brodo leggero con uovo e spinaci', cuisine: 'Cinese', mealType: 'lampo', easy: true, time: 10, baseServings: 2, appliances: ['fornelli'], diets: ['vegetariano', 'senza_lattosio'], estCost: 1.5, tips: 'La cena più rapida e confortante che esista.', ingredients: [{ name: 'Noodles', qty: 150, unit: 'g' }, { name: 'Uova', qty: 2, unit: 'pz' }, { name: 'Spinaci', qty: 80, unit: 'g' }, { name: 'Salsa di soia', qty: 2, unit: 'cucchiai' }], steps: ['Scalda 500 ml di acqua con salsa di soia.', 'Cuoci i noodles e butta gli spinaci negli ultimi 2 minuti.', 'Servi con un uovo in camicia o strapazzato sopra.'] },
+
+            // --- MESSICANA (9 ricette) ---
+            { id: 'mx-1', title: 'Quesadilla leggera di fagioli neri e spezie', cuisine: 'Messicana', mealType: 'lampo', easy: true, time: 10, baseServings: 2, appliances: ['fornelli', 'piastra'], diets: ['vegano', 'senza_lattosio'], estCost: 1.8, tips: 'Croccante fuori, morbida dentro, senza bisogno di formaggio.', ingredients: [{ name: 'Piadina', qty: 2, unit: 'pz' }, { name: 'Fagioli neri', qty: 200, unit: 'g' }, { name: 'Avocado', qty: 1, unit: 'pz' }, { name: 'Cumino', qty: 1, unit: 'cucchiaino' }], steps: ['Schiaccia leggermente i fagioli neri con cumino e paprika.', 'Spalma su metà piadina con fette di avocado e richiudi a mezzaluna.', 'Cuoci in padella calda 2 minuti per lato finché è dorata.'] },
+            { id: 'mx-2', title: 'Tacos veloci in padella con pollo e peperoni', cuisine: 'Messicana', mealType: 'cena', easy: true, time: 18, baseServings: 2, appliances: ['fornelli'], diets: ['senza_lattosio'], estCost: 2.9, tips: 'Divertente da mangiare e facilissimo da cucinare.', ingredients: [{ name: 'Petto di pollo', qty: 260, unit: 'g' }, { name: 'Peperoni', qty: 1, unit: 'pz' }, { name: 'Piadina', qty: 2, unit: 'pz' }, { name: 'Paprika', qty: 1, unit: 'cucchiaino' }], steps: ['Taglia pollo e peperoni a striscioline.', 'Saltali insieme in padella con olio e paprika per 10 minuti.', 'Farcisci le piadine calde e servi subito.'] },
+            { id: 'mx-3', title: 'Burrito Bowl di riso, fagioli neri e avocado', cuisine: 'Messicana', mealType: 'pranzo', easy: true, time: 16, baseServings: 2, appliances: ['fornelli'], diets: ['vegano', 'senza_lattosio'], estCost: 2.1, tips: 'Tutto il gusto del burrito senza doverlo arrotolare.', ingredients: [{ name: 'Riso Basmati', qty: 160, unit: 'g' }, { name: 'Fagioli neri', qty: 200, unit: 'g' }, { name: 'Avocado', qty: 1, unit: 'pz' }, { name: 'Pomodorini', qty: 100, unit: 'g' }, { name: 'Cumino', qty: 1, unit: 'cucchiaino' }], steps: ['Cuoci il riso e mettilo in due ciotole.', 'Scalda i fagioli neri in padella con cumino.', 'Completa la bowl con avocado a cubetti e pomodorini.'] },
+            { id: 'mx-4', title: 'Chili sin Carne veloce ai fagioli neri', cuisine: 'Messicana', mealType: 'cena', easy: true, time: 20, baseServings: 2, appliances: ['fornelli'], diets: ['vegano', 'senza_lattosio'], estCost: 1.5, tips: 'Saporito, economico e si conserva benissimo.', ingredients: [{ name: 'Fagioli neri', qty: 240, unit: 'g' }, { name: 'Passata di pomodoro', qty: 200, unit: 'g' }, { name: 'Peperoni', qty: 1, unit: 'pz' }, { name: 'Cumino', qty: 1, unit: 'cucchiaino' }, { name: 'Paprika', qty: 1, unit: 'cucchiaino' }], steps: ['Rosola il peperone a dadini in padella con olio e spezie.', 'Aggiungi fagioli neri e passata di pomodoro.', 'Cuoci 12 minuti finché diventa denso e aromatico.'] },
+            { id: 'mx-5', title: 'Fajitas di pollo e peperoni al forno', cuisine: 'Messicana', mealType: 'cena', easy: true, time: 22, baseServings: 2, appliances: ['forno', 'friggitrice_aria'], diets: ['senza_lattosio'], estCost: 2.8, tips: 'Si mette tutto su una sola teglia: zero sbattimenti.', ingredients: [{ name: 'Petto di pollo', qty: 280, unit: 'g' }, { name: 'Peperoni', qty: 2, unit: 'pz' }, { name: 'Paprika', qty: 1, unit: 'cucchiaino' }, { name: 'Olio EVO', qty: 1, unit: 'cucchiaio' }], steps: ['Taglia pollo e peperoni a striscioline e condiscili con olio, paprika e sale.', 'Disponi su una teglia con carta forno.', 'Cuoci a 200°C per 18 minuti.'] },
+            { id: 'mx-6', title: 'Guacamole veloce con bastoncini di carote e cetrioli', cuisine: 'Messicana', mealType: 'lampo', easy: true, time: 7, baseServings: 2, appliances: ['freddo'], diets: ['vegano', 'senza_lattosio'], estCost: 1.9, tips: 'Aperitivo sano senza fritti e pronto in un attimo.', ingredients: [{ name: 'Avocado', qty: 1, unit: 'pz' }, { name: 'Limone', qty: 1, unit: 'pz' }, { name: 'Carote', qty: 2, unit: 'pz' }, { name: 'Cetrioli', qty: 1, unit: 'pz' }], steps: ['Schiaccia l\'avocado con succo di limone e sale.', 'Taglia carote e cetrioli a bastoncini.', 'Servi tutto insieme da intingere.'] },
+            { id: 'mx-7', title: 'Zuppa messicana express di fagioli e pomodoro', cuisine: 'Messicana', mealType: 'cena', easy: true, time: 18, baseServings: 2, appliances: ['fornelli'], diets: ['vegano', 'senza_lattosio'], estCost: 1.4, tips: 'Calda e leggermente speziata per le sere fresche.', ingredients: [{ name: 'Fagioli neri', qty: 240, unit: 'g' }, { name: 'Passata di pomodoro', qty: 200, unit: 'g' }, { name: 'Cumino', qty: 1, unit: 'cucchiaino' }, { name: 'Olio EVO', qty: 1, unit: 'cucchiaio' }], steps: ['Scalda olio e cumino in pentola.', 'Versa fagioli, passata e 250 ml d\'acqua.', 'Cuoci 12 minuti e servi con un filo d\'olio.'] },
+            { id: 'mx-8', title: 'Huevos Rancheros facili su piadina', cuisine: 'Messicana', mealType: 'colazione', easy: true, time: 12, baseServings: 2, appliances: ['fornelli'], diets: ['vegetariano', 'senza_lattosio'], estCost: 1.9, tips: 'Colazione salata o brunch super energico.', ingredients: [{ name: 'Uova', qty: 2, unit: 'pz' }, { name: 'Piadina', qty: 2, unit: 'pz' }, { name: 'Passata di pomodoro', qty: 120, unit: 'g' }, { name: 'Fagioli neri', qty: 120, unit: 'g' }], steps: ['Scalda passata e fagioli in padella per 5 minuti.', 'Cuoci le uova all\'occhio di bue.', 'Adagia su piadine calde salsa, fagioli e uovo.'] },
+            { id: 'mx-9', title: 'Piadina croccante con pollo alla paprika e avocado', cuisine: 'Messicana', mealType: 'pranzo', easy: true, time: 14, baseServings: 2, appliances: ['fornelli', 'piastra'], diets: ['senza_lattosio'], estCost: 2.7, tips: 'Croccantissima e bilanciata.', ingredients: [{ name: 'Piadina', qty: 2, unit: 'pz' }, { name: 'Petto di pollo', qty: 220, unit: 'g' }, { name: 'Avocado', qty: 1, unit: 'pz' }, { name: 'Paprika', qty: 1, unit: 'cucchiaino' }], steps: ['Cuoci il pollo a straccetti con paprika in padella.', 'Farcisci le piadine con pollo e fette di avocado.', 'Piega e tosta 2 minuti per lato.'] },
+
+            // --- MAROCCHINA (9 ricette) ---
+            { id: 'ma-1', title: 'Couscous espresso con verdure saltate in padella', cuisine: 'Marocchina', mealType: 'pranzo', easy: true, time: 12, baseServings: 2, appliances: ['fornelli'], diets: ['vegano', 'senza_lattosio'], estCost: 1.7, tips: 'Il couscous si reidrata in 5 minuti senza nemmeno bollire.', ingredients: [{ name: 'Couscous', qty: 150, unit: 'g' }, { name: 'Carote', qty: 1, unit: 'pz' }, { name: 'Zucchine', qty: 1, unit: 'pz' }, { name: 'Cumino', qty: 1, unit: 'cucchiaino' }], steps: ['Versa acqua calda sul couscous con un pizzico di sale e copri per 5 minuti.', 'Salta in padella carote e zucchine a dadini con olio e cumino.', 'Sgrana il couscous con una forchetta e uniscilo alle verdure.'] },
+            { id: 'ma-2', title: 'Shakshuka express (uova nel pomodoro speziato)', cuisine: 'Marocchina', mealType: 'cena', easy: true, time: 15, baseServings: 2, appliances: ['fornelli'], diets: ['vegetariano', 'senza_lattosio'], estCost: 1.9, tips: 'Un piatto unico caldo e aromatico con soli 3 ingredienti.', ingredients: [{ name: 'Uova', qty: 4, unit: 'pz' }, { name: 'Passata di pomodoro', qty: 250, unit: 'g' }, { name: 'Cumino', qty: 1, unit: 'cucchiaino' }, { name: 'Paprika', qty: 1, unit: 'cucchiaino' }], steps: ['Cuoci la passata in padella con olio, paprika e cumino per 5 minuti.', 'Crea 4 incavi nel sugo e rompi dentro le uova.', 'Copri con un coperchio e cuoci 5-6 minuti finché l\'albume è rappreso.'] },
+            { id: 'ma-3', title: 'Couscous con ceci e carote speziate', cuisine: 'Marocchina', mealType: 'pranzo', easy: true, time: 14, baseServings: 2, appliances: ['fornelli'], diets: ['vegano', 'senza_lattosio'], estCost: 1.5, tips: 'Economico, profumato e ottimo anche il giorno dopo.', ingredients: [{ name: 'Couscous', qty: 150, unit: 'g' }, { name: 'Ceci', qty: 200, unit: 'g' }, { name: 'Carote', qty: 2, unit: 'pz' }, { name: 'Cumino', qty: 1, unit: 'cucchiaino' }], steps: ['Reidrata il couscous con acqua calda salata per 5 minuti.', 'Salta carote a rondelle e ceci in padella con olio e cumino.', 'Unisci tutto e mescola bene.'] },
+            { id: 'ma-4', title: 'Pollo speziato al cumino e limone con couscous', cuisine: 'Marocchina', mealType: 'cena', easy: true, time: 18, baseServings: 2, appliances: ['fornelli'], diets: ['senza_lattosio'], estCost: 2.8, tips: 'Ispirato alla tajine ma pronto in meno di 20 minuti.', ingredients: [{ name: 'Petto di pollo', qty: 260, unit: 'g' }, { name: 'Couscous', qty: 140, unit: 'g' }, { name: 'Limone', qty: 1, unit: 'pz' }, { name: 'Cumino', qty: 1, unit: 'cucchiaino' }], steps: ['Cuoci il pollo a bocconcini in padella con olio, cumino e succo di limone.', 'Reidrata il couscous in una ciotola con acqua calda.', 'Servi il pollo speziato sopra il couscous.'] },
+            { id: 'ma-5', title: 'Insalata marocchina di carote al cumino', cuisine: 'Marocchina', mealType: 'lampo', easy: true, time: 10, baseServings: 2, appliances: ['fornelli'], diets: ['vegano', 'senza_lattosio'], estCost: 1.1, tips: 'Un contorno diverso dal solito con solo 3 ingredienti.', ingredients: [{ name: 'Carote', qty: 3, unit: 'pz' }, { name: 'Cumino', qty: 1, unit: 'cucchiaino' }, { name: 'Limone', qty: 1, unit: 'pz' }, { name: 'Olio EVO', qty: 2, unit: 'cucchiai' }], steps: ['Cuoci le carote a rondelle in acqua bollente per 8 minuti.', 'Scola e condisci con olio EVO, succo di limone e cumino.', 'Servi tiepide o fredde.'] },
+            { id: 'ma-6', title: 'Zuppa Harira veloce di lenticchie e ceci', cuisine: 'Marocchina', mealType: 'cena', easy: true, time: 20, baseServings: 2, appliances: ['fornelli'], diets: ['vegano', 'senza_lattosio'], estCost: 1.4, tips: 'Nutriente, speziata e ideale con una fetta di pane.', ingredients: [{ name: 'Lenticchie', qty: 180, unit: 'g' }, { name: 'Ceci', qty: 150, unit: 'g' }, { name: 'Passata di pomodoro', qty: 180, unit: 'g' }, { name: 'Cumino', qty: 1, unit: 'cucchiaino' }], steps: ['Unisci in pentola lenticchie, ceci, passata, cumino e 300 ml d\'acqua.', 'Cuoci 15 minuti a fuoco medio.', 'Servi calda con un filo d\'olio EVO.'] },
+            { id: 'ma-7', title: 'Tajine express di patate dolci e ceci', cuisine: 'Marocchina', mealType: 'cena', easy: true, time: 22, baseServings: 2, appliances: ['fornelli'], diets: ['vegano', 'senza_lattosio'], estCost: 1.6, tips: 'Dolcezza delle patate e profumo del cumino.', ingredients: [{ name: 'Patate dolci', qty: 300, unit: 'g' }, { name: 'Ceci', qty: 200, unit: 'g' }, { name: 'Paprika', qty: 1, unit: 'cucchiaino' }, { name: 'Cumino', qty: 1, unit: 'cucchiaino' }], steps: ['Taglia le patate dolci a cubetti e mettile in padella con olio e spezie.', 'Aggiungi i ceci e mezzo bicchiere d\'acqua.', 'Copri e cuoci 15 minuti finché le patate sono morbide.'] },
+            { id: 'ma-8', title: 'Couscous freddo alla menta, pomodorini e cetrioli', cuisine: 'Marocchina', mealType: 'pranzo', easy: true, time: 10, baseServings: 2, appliances: ['freddo'], diets: ['vegano', 'senza_lattosio'], estCost: 1.6, tips: 'Non serve accendere i fornelli: basta l\'acqua del bollitore.', ingredients: [{ name: 'Couscous', qty: 150, unit: 'g' }, { name: 'Pomodorini', qty: 150, unit: 'g' }, { name: 'Cetrioli', qty: 1, unit: 'pz' }, { name: 'Menta', qty: 6, unit: 'foglie' }], steps: ['Reidrata il couscous in acqua calda per 5 minuti.', 'Sgrana e unisci pomodorini e cetrioli a dadini.', 'Condisci con menta fresca, limone e olio EVO.'] },
+            { id: 'ma-9', title: 'Pollo marocchino alla paprika in friggitrice ad aria', cuisine: 'Marocchina', mealType: 'cena', easy: true, time: 18, baseServings: 2, appliances: ['friggitrice_aria', 'forno'], diets: ['senza_lattosio'], estCost: 2.7, tips: 'Speziato al punto giusto e super tenero.', ingredients: [{ name: 'Petto di pollo', qty: 300, unit: 'g' }, { name: 'Paprika', qty: 1, unit: 'cucchiaino' }, { name: 'Cumino', qty: 1, unit: 'cucchiaino' }, { name: 'Olio EVO', qty: 1, unit: 'cucchiaio' }], steps: ['Condisci il pollo a bocconcini con olio, paprika, cumino e sale.', 'Cuoci in friggitrice ad aria/forno a 190°C per 14 minuti.', 'Servi con couscous o insalata.'] },
+
+            // --- MEDITERRANEA (9 ricette) ---
+            { id: 'gr-1', title: 'Insalata greca veloce senza cottura', cuisine: 'Mediterranea', mealType: 'lampo', easy: true, time: 8, baseServings: 2, appliances: ['freddo'], diets: ['vegetariano', 'senza_lattosio'], estCost: 2.0, tips: 'Zero pentole da lavare, freschissima ed estiva.', ingredients: [{ name: 'Cetrioli', qty: 1, unit: 'pz' }, { name: 'Pomodorini', qty: 150, unit: 'g' }, { name: 'Ceci', qty: 180, unit: 'g' }, { name: 'Olio EVO', qty: 2, unit: 'cucchiai' }], steps: ['Taglia cetrioli e pomodorini a pezzi.', 'Unisci i ceci scolati in una ciotola.', 'Condisci con olio EVO, sale e un po\' di limone o origano.'] },
+            { id: 'gr-2', title: 'Pita scaldata in padella con hummus e verdure', cuisine: 'Mediterranea', mealType: 'pranzo', easy: true, time: 8, baseServings: 2, appliances: ['fornelli', 'piastra', 'freddo'], diets: ['vegano', 'senza_lattosio'], estCost: 2.1, tips: 'Sfiziosissima, pronta in meno di 10 minuti.', ingredients: [{ name: 'Piadina', qty: 2, unit: 'pz' }, { name: 'Hummus', qty: 120, unit: 'g' }, { name: 'Cetrioli', qty: 1, unit: 'pz' }, { name: 'Carote', qty: 1, unit: 'pz' }], steps: ['Scalda leggermente la piadina o pita in padella.', 'Spalma generosamente l\'hummus al centro.', 'Aggiungi cetrioli e carote a bastoncini, piega e gusta.'] },
+            { id: 'gr-3', title: 'Tzatziki fatto in casa senza lattosio', cuisine: 'Mediterranea', mealType: 'lampo', easy: true, time: 7, baseServings: 2, appliances: ['freddo'], diets: ['vegetariano', 'senza_lattosio'], estCost: 1.4, tips: 'Lo yogurt greco senza lattosio lo rende identico all\'originale.', ingredients: [{ name: 'Yogurt greco senza lattosio', qty: 200, unit: 'g' }, { name: 'Cetrioli', qty: 1, unit: 'pz' }, { name: 'Olio EVO', qty: 1, unit: 'cucchiaio' }, { name: 'Limone', qty: 1, unit: 'pz' }], steps: ['Grattugia il cetriolo e strizzalo bene.', 'Mescola con yogurt greco senza lattosio, olio EVO, limone e sale.', 'Servi con pane tostato o verdure crude.'] },
+            { id: 'gr-4', title: 'Gyros di pollo casalingo con tzatziki senza lattosio', cuisine: 'Mediterranea', mealType: 'cena', easy: true, time: 18, baseServings: 2, appliances: ['fornelli'], diets: ['senza_lattosio'], estCost: 2.9, tips: 'Versione sana e leggera dello street food greco.', ingredients: [{ name: 'Petto di pollo', qty: 280, unit: 'g' }, { name: 'Piadina', qty: 2, unit: 'pz' }, { name: 'Yogurt greco senza lattosio', qty: 100, unit: 'g' }, { name: 'Cetrioli', qty: 1, unit: 'pz' }], steps: ['Cuoci il pollo a striscioline in padella con paprika e olio.', 'Mescola yogurt senza lattosio e cetrioli a dadini.', 'Farcisci le piadine calde con pollo e salsa fresca.'] },
+            { id: 'gr-5', title: 'Bowl greca di ceci croccanti e cetrioli', cuisine: 'Mediterranea', mealType: 'pranzo', easy: true, time: 14, baseServings: 2, appliances: ['friggitrice_aria', 'fornelli'], diets: ['vegano', 'senza_lattosio'], estCost: 1.8, tips: 'Tante texture in una sola ciotola.', ingredients: [{ name: 'Ceci', qty: 240, unit: 'g' }, { name: 'Cetrioli', qty: 1, unit: 'pz' }, { name: 'Pomodorini', qty: 120, unit: 'g' }, { name: 'Hummus', qty: 80, unit: 'g' }], steps: ['Rendi croccanti i ceci in padella o friggitrice ad aria per 10 minuti.', 'Disponi cetrioli, pomodorini e hummus nella ciotola.', 'Aggiungi sopra i ceci caldi.'] },
+            { id: 'gr-6', title: 'Hummus espresso fatto in casa', cuisine: 'Mediterranea', mealType: 'lampo', easy: true, time: 6, baseServings: 2, appliances: ['frullatore'], diets: ['vegano', 'senza_lattosio'], estCost: 1.2, tips: 'Molto più economico e sano di quello comprato.', ingredients: [{ name: 'Ceci', qty: 240, unit: 'g' }, { name: 'Limone', qty: 1, unit: 'pz' }, { name: 'Olio EVO', qty: 2, unit: 'cucchiai' }, { name: 'Cumino', qty: 1, unit: 'cucchiaino' }], steps: ['Frulla ceci scolati, succo di limone, olio EVO, cumino e 2 cucchiai d\'acqua.', 'Regola di sale e frulla fino a ottenere una crema liscia.', 'Servi con pane o verdure.'] },
+            { id: 'gr-7', title: 'Couscous mediterraneo con zucchine e menta', cuisine: 'Mediterranea', mealType: 'pranzo', easy: true, time: 12, baseServings: 2, appliances: ['fornelli'], diets: ['vegano', 'senza_lattosio'], estCost: 1.5, tips: 'Leggero e profumatissimo.', ingredients: [{ name: 'Couscous', qty: 150, unit: 'g' }, { name: 'Zucchine', qty: 1, unit: 'pz' }, { name: 'Pomodorini', qty: 120, unit: 'g' }, { name: 'Menta', qty: 5, unit: 'foglie' }], steps: ['Reidrata il couscous con acqua calda per 5 minuti.', 'Salta le zucchine a dadini 4 minuti in padella.', 'Unisci tutto con pomodorini crudi e menta fresca.'] },
+            { id: 'gr-8', title: 'Spiedini di pollo e peperoni mediterranei', cuisine: 'Mediterranea', mealType: 'cena', easy: true, time: 18, baseServings: 2, appliances: ['fornelli', 'friggitrice_aria', 'forno'], diets: ['senza_lattosio'], estCost: 2.8, tips: 'Buoni sia in padella che in friggitrice ad aria.', ingredients: [{ name: 'Petto di pollo', qty: 280, unit: 'g' }, { name: 'Peperoni', qty: 1, unit: 'pz' }, { name: 'Limone', qty: 1, unit: 'pz' }, { name: 'Olio EVO', qty: 2, unit: 'cucchiai' }], steps: ['Taglia pollo e peperoni a pezzi simili.', 'Condisci con olio, succo di limone, rosmarino e sale.', 'Cuoci 14 minuti in padella o friggitrice ad aria girando a metà cottura.'] },
+            { id: 'gr-9', title: 'Piatto mediterraneo svuota-frigo con hummus e uovo', cuisine: 'Mediterranea', mealType: 'cena', easy: true, time: 12, baseServings: 2, appliances: ['fornelli'], diets: ['vegetariano', 'senza_lattosio'], estCost: 1.9, tips: 'Semplice, cremoso e bilanciato in soli 12 minuti.', ingredients: [{ name: 'Hummus', qty: 120, unit: 'g' }, { name: 'Uova', qty: 2, unit: 'pz' }, { name: 'Pomodorini', qty: 120, unit: 'g' }, { name: 'Pane integrale', qty: 2, unit: 'fette' }], steps: ['Spalma l\'hummus sul fondo di due piatti.', 'Cuoci due uova in padella e adagiale sopra la crema.', 'Completa con pomodorini, olio EVO e pane integrale.'] }
+        ];
+
+        const APPLIANCES = [
+            { id: 'fornelli', label: '🔥 Fornelli / Padella' },
+            { id: 'forno', label: '♨️ Forno' },
+            { id: 'friggitrice_aria', label: '💨 Friggitrice ad aria' },
+            { id: 'microonde', label: '⚡ Microonde' },
+            { id: 'piastra', label: '🥪 Piastra / Tostapane' },
+            { id: 'frullatore', label: '🥤 Frullatore' },
+            { id: 'freddo', label: '❄️ A freddo (senza cottura)' }
+        ];
+
+        const CUISINE_FLAGS = {
+            'Tutte': '🌍 Tutte',
+            'Italiana': '🇮🇹 Italiana',
+            'Britannica': '🇬🇧 Britannica',
+            'Americana': '🇺🇸 Americana',
+            'Indiana': '🇮🇳 Indiana',
+            'Giapponese': '🇯🇵 Giapponese',
+            'Cinese': '🇨🇳 Cinese',
+            'Messicana': '🇲🇽 Messicana',
+            'Marocchina': '🇲🇦 Marocchina',
+            'Mediterranea': '🇬🇷 Mediterranea'
+        };
+
+        const QUICK_INGREDIENTS = {
+            'Verdure': ['Zucchine', 'Pomodorini', 'Spinaci', 'Carote', 'Peperoni', 'Broccoli', 'Cetrioli', 'Avocado', 'Funghi'],
+            'Proteine': ['Petto di pollo', 'Uova', 'Tofu', 'Ceci', 'Lenticchie', 'Fagioli neri', 'Edamame'],
+            'Carboidrati': ['Pasta integrale', 'Riso Basmati', 'Couscous', 'Pane integrale', 'Piadina', 'Fiocchi d\'avena', 'Noodles', 'Patate dolci'],
+            'Senza Lattosio': ['Parmigiano 30 mesi', 'Yogurt greco senza lattosio', 'Latte d\'avena', 'Mozzarella delattosata', 'Hummus'],
+            'Dispensa Base': ['Olio EVO', 'Salsa di soia', 'Curry', 'Paprika', 'Cumino', 'Limone', 'Passata di pomodoro', 'Menta']
+        };
+
+        let state = {
+            servings: 2,
+            mealType: 'qualsiasi',
+            selectedCuisine: 'Tutte',
+            easyOnly: false,
+            strictLactoseFree: true,
+            budgetWeekly: 75,
+            budgetMonthly: 300,
+            houseCode: '',
+            appliances: ['fornelli', 'forno', 'friggitrice_aria', 'microonde', 'piastra', 'freddo'],
+            customAllergies: 'pesce, frutti di mare, crostacei',
+            pantry: ['Pasta integrale', 'Uova', 'Zucchine', 'Pomodorini', 'Parmigiano 30 mesi', 'Olio EVO', 'Riso Basmati', 'Petto di pollo', 'Salsa di soia', 'Avocado', 'Ceci'],
+            pantryExpiry: { 'Zucchine': 'today', 'Avocado': 'week' },
+            customRecipes: [],
+            savedRecipeIds: [],
+            planner: {
+                'Lunedì': { Colazione: null, Pranzo: null, Cena: null },
+                'Martedì': { Colazione: null, Pranzo: null, Cena: null },
+                'Mercoledì': { Colazione: null, Pranzo: null, Cena: null },
+                'Giovedì': { Colazione: null, Pranzo: null, Cena: null },
+                'Venerdì': { Colazione: null, Pranzo: null, Cena: null },
+                'Sabato': { Colazione: null, Pranzo: null, Cena: null },
+                'Domenica': { Colazione: null, Pranzo: null, Cena: null }
+            },
+            monthlyPlanner: {},
+            manualShopping: [],
+            checkedShopping: {}
+        };
+
+        let activeSuggestionCat = Object.keys(QUICK_INGREDIENTS)[0];
+        let discoverMode = 'matched';
+        let plannerView = 'week';
+        let currentModalRecipe = null;
+        let timerInterval = null;
+        let timerSecondsLeft = 0;
+
+        function initApp() {
+            loadState();
+            const urlParams = new URLSearchParams(window.location.search);
+            const inviteCode = urlParams.get('casa');
+            if (inviteCode) state.houseCode = inviteCode.toUpperCase().slice(0, 8);
+            renderAll();
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = { ...state, ...parsed };
+                    if (!state.pantryExpiry) state.pantryExpiry = {};
+                    if (!state.monthlyPlanner) state.monthlyPlanner = {};
+                    if (!state.savedRecipeIds) state.savedRecipeIds = [];
+                    if (!state.customRecipes) state.customRecipes = [];
+                    if (!state.manualShopping) state.manualShopping = [];
+                    if (!state.checkedShopping) state.checkedShopping = {};
+                    if (!state.planner) state.planner = {};
+                    DAYS_OF_WEEK.forEach(d => {
+                        if (!state.planner[d]) state.planner[d] = { Colazione: null, Pranzo: null, Cena: null };
+                    });
+                }
+            } catch (e) {
+                console.warn('Errore caricamento localStorage:', e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {}
+            updateBadges();
+        }
+
+        function showToast(msg) {
+            const wrap = document.getElementById('toast-wrap');
+            if (!wrap) return;
+            const el = document.createElement('div');
+            el.className = 'toast';
+            el.textContent = msg;
+            wrap.appendChild(el);
+            setTimeout(() => el.remove(), 2600);
+        }
+
+        function getAllRecipes() {
+            return [...RECIPES_DB, ...(state.customRecipes || [])];
+        }
+
+        function isIngredientInPantry(ingName) {
+            const low = ingName.toLowerCase();
+            return state.pantry.some(p => {
+                const pl = p.toLowerCase();
+                return pl === low || pl.includes(low) || low.includes(pl);
+            });
+        }
+
+        function scoreRecipe(r) {
+            const total = r.ingredients.length || 1;
+            let haveCount = 0;
+            const expiringUsed = [];
+            r.ingredients.forEach(ing => {
+                if (isIngredientInPantry(ing.name)) {
+                    haveCount++;
+                    const matched = state.pantry.find(p => p.toLowerCase().includes(ing.name.toLowerCase()) || ing.name.toLowerCase().includes(p.toLowerCase()));
+                    if (matched && state.pantryExpiry[matched]) {
+                        expiringUsed.push({ name: matched, level: state.pantryExpiry[matched] });
+                    }
+                }
+            });
+            const matchPercent = Math.round((haveCount / total) * 100);
+            const wasteBoost = expiringUsed.some(e => e.level === 'today') ? 2 : expiringUsed.length > 0 ? 1 : 0;
+            return { haveCount, total, matchPercent, expiringUsed, wasteBoost };
+        }
+
+        function scaleQuantity(qty, baseServings, targetServings, unit) {
+            if (!qty || isNaN(qty)) return qty || '';
+            const val = (qty / (baseServings || 2)) * (targetServings || 2);
+            if (unit === 'g' || unit === 'ml') return Math.round(val / 5) * 5 || Math.round(val);
+            return Number.isInteger(val) ? val : Number(val.toFixed(1));
+        }
+
+        function updateBadges() {
+            document.getElementById('badge-pantry-count').textContent = state.pantry.length;
+            document.getElementById('pantry-count-text').textContent = state.pantry.length;
+            document.getElementById('badge-recipes-count').textContent = filterAndMatchRecipes().length;
+            document.getElementById('header-servings-badge').textContent = `${state.servings} ${state.servings === 1 ? 'Persona' : 'Persone'}`;
+            const cloudTxt = document.getElementById('cloud-status-text');
+            if (cloudTxt) cloudTxt.textContent = state.houseCode ? `Casa: ${state.houseCode}` : 'Casa Locale';
+        }
+
+        function renderAll() {
+            document.getElementById('servings-display').textContent = state.servings;
+            document.getElementById('custom-allergies').value = state.customAllergies || '';
+            document.getElementById('lactose-free-toggle').checked = !!state.strictLactoseFree;
+            document.getElementById('budget-weekly-input').value = state.budgetWeekly;
+            document.getElementById('budget-monthly-input').value = state.budgetMonthly;
+
+            renderMealTypes();
+            renderAppliances();
+            renderSuggestionCats();
+            renderSuggestionPills();
+            renderPantryList();
+            renderCuisineFilterBar();
+            renderDiscover();
+            renderWeeklyPlanner();
+            renderMonthlyPlanner();
+            renderShoppingList();
+            updateBadges();
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.mob-nav-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(`view-${tabId}`).classList.add('active');
+            document.getElementById(`tab-btn-${tabId}`).classList.add('active');
+            const mobBtn = document.getElementById(`mob-btn-${tabId}`);
+            if (mobBtn) mobBtn.classList.add('active');
+            if (tabId === 'recipes') renderDiscover();
+            if (tabId === 'planner') { renderWeeklyPlanner(); renderMonthlyPlanner(); }
+            if (tabId === 'shopping') renderShoppingList();
+        }
+
+        function changeServings(delta) {
+            state.servings = Math.max(1, Math.min(12, state.servings + delta));
+            document.getElementById('servings-display').textContent = state.servings;
+            saveState();
+            renderDiscover();
+            updatePlannerBudgetBar();
+        }
+
+        function toggleStrictLactoseFree(checked) {
+            state.strictLactoseFree = checked;
+            saveState();
+            showToast(checked ? 'Modalità senza lattosio attiva.' : 'Filtro lattosio allentato.');
+        }
+
+        function updateBudgetSettings() {
+            state.budgetWeekly = Math.max(10, parseInt(document.getElementById('budget-weekly-input').value, 10) || 75);
+            state.budgetMonthly = Math.max(50, parseInt(document.getElementById('budget-monthly-input').value, 10) || 300);
+            saveState();
+            updatePlannerBudgetBar();
+            renderShoppingList();
+        }
+
+        function updateCustomAllergies(val) {
+            state.customAllergies = val;
+            saveState();
+            renderDiscover();
+        }
+
+        function renderMealTypes() {
+            document.getElementById('meal-types-grid').innerHTML = MEAL_TYPES.map(m => `
+                <button class="chip ${state.mealType === m.id ? 'active' : ''}" onclick="setMealType('${m.id}')">${m.label}</button>
+            `).join('');
+        }
+
+        function setMealType(id) {
+            state.mealType = id;
+            saveState();
+            renderMealTypes();
+            renderDiscover();
+        }
+
+        function renderAppliances() {
+            document.getElementById('appliances-grid').innerHTML = APPLIANCES.map(a => `
+                <button class="chip ${state.appliances.includes(a.id) ? 'active' : ''}" onclick="toggleAppliance('${a.id}')">${a.label}</button>
+            `).join('');
+        }
+
+        function toggleAppliance(id) {
+            if (state.appliances.includes(id)) {
+                if (state.appliances.length > 1) state.appliances = state.appliances.filter(a => a !== id);
+            } else {
+                state.appliances.push(id);
+            }
+            saveState();
+            renderAppliances();
+            renderDiscover();
+        }
+
+        function renderSuggestionCats() {
+            document.getElementById('suggestion-cats').innerHTML = Object.keys(QUICK_INGREDIENTS).map(cat => `
+                <button class="chip ${activeSuggestionCat === cat ? 'active' : ''}" onclick="activeSuggestionCat='${cat}'; renderSuggestionCats(); renderSuggestionPills();">${cat}</button>
+            `).join('');
+        }
+
+        function renderSuggestionPills() {
+            const list = QUICK_INGREDIENTS[activeSuggestionCat] || [];
+            document.getElementById('suggestion-pills').innerHTML = list.map(ing => {
+                const inPantry = isIngredientInPantry(ing);
+                return `<button class="chip ${inPantry ? 'active' : ''}" onclick="toggleQuickIngredient('${ing.replace(/'/g, "\\'")}')">${inPantry ? '✓ ' : '+ '}${ing}</button>`;
+            }).join('');
+        }
+
+        function toggleQuickIngredient(name) {
+            if (isIngredientInPantry(name)) removeIngredientFromPantry(name);
+            else addIngredientToPantry(name, 'ok');
+        }
+
+        function handleAddIngredient(e) {
+            e.preventDefault();
+            const input = document.getElementById('ingredient-input');
+            const expSel = document.getElementById('ingredient-expiry-input');
+            const val = input.value.trim();
+            if (!val) return;
+            addIngredientToPantry(val, expSel ? expSel.value : 'ok');
+            input.value = '';
+            if (expSel) expSel.value = 'ok';
+        }
+
+        function addIngredientToPantry(name, expiry = 'ok') {
+            const clean = name.charAt(0).toUpperCase() + name.slice(1);
+            if (!state.pantry.some(p => p.toLowerCase() === clean.toLowerCase())) {
+                state.pantry.unshift(clean);
+            }
+            if (expiry && expiry !== 'ok') state.pantryExpiry[clean] = expiry;
+            saveState();
+            renderPantryList();
+            renderSuggestionPills();
+            renderDiscover();
+            renderShoppingList();
+        }
+
+        function cycleIngredientExpiry(name) {
+            const cur = state.pantryExpiry[name] || 'ok';
+            const next = cur === 'ok' ? 'week' : (cur === 'week' ? 'today' : 'ok');
+            if (next === 'ok') delete state.pantryExpiry[name];
+            else state.pantryExpiry[name] = next;
+            saveState();
+            renderPantryList();
+            renderDiscover();
+        }
+
+        function removeIngredientFromPantry(name) {
+            state.pantry = state.pantry.filter(p => p.toLowerCase() !== name.toLowerCase());
+            delete state.pantryExpiry[name];
+            saveState();
+            renderPantryList();
+            renderSuggestionPills();
+            renderDiscover();
+            renderShoppingList();
+        }
+
+        function clearPantry() {
+            state.pantry = [];
+            state.pantryExpiry = {};
+            saveState();
+            renderPantryList();
+            renderSuggestionPills();
+            renderDiscover();
+            renderShoppingList();
+        }
+
+        function renderPantryList() {
+            const container = document.getElementById('pantry-items-container');
+            if (state.pantry.length === 0) {
+                container.innerHTML = `<div style="padding:20px; text-align:center; width:100%; color:var(--text-muted); font-size:0.85rem; background:var(--bg-cream); border-radius:14px;">La tua dispensa è vuota. Aggiungi qualche ingrediente qui sopra!</div>`;
+                return;
+            }
+            container.innerHTML = state.pantry.map(item => {
+                const exp = state.pantryExpiry[item] || 'ok';
+                const expClass = exp === 'today' ? 'exp-today' : (exp === 'week' ? 'exp-week' : '');
+                const expIcon = exp === 'today' ? '⚠️ ' : (exp === 'week' ? '⏳ ' : '');
+                const safeItem = item.replace(/'/g, "\\'");
+                return `
+                    <span class="pantry-tag ${expClass}">
+                        <button type="button" onclick="cycleIngredientExpiry('${safeItem}')" title="Cambia scadenza">${expIcon}${item}</button>
+                        <button type="button" class="remove-x" onclick="removeIngredientFromPantry('${safeItem}')" title="Rimuovi">✕</button>
+                    </span>
+                `;
+            }).join('');
+        }
+
+        function renderCuisineFilterBar() {
+            document.getElementById('cuisine-filter-bar').innerHTML = Object.keys(CUISINE_FLAGS).map(c => `
+                <button class="chip ${state.selectedCuisine === c ? 'active' : ''}" onclick="state.selectedCuisine='${c}'; renderCuisineFilterBar(); renderDiscover();">${CUISINE_FLAGS[c]}</button>
+            `).join('');
+        }
+
+        function toggleEasyOnly() {
+            state.easyOnly = !state.easyOnly;
+            const btn = document.getElementById('btn-easy-only');
+            btn.className = state.easyOnly ? 'btn btn-primary btn-sm' : 'btn btn-sage btn-sm';
+            renderDiscover();
+        }
+
+        function setDiscoverMode(mode) {
+            discoverMode = mode;
+            document.getElementById('mode-btn-matched').classList.toggle('active', mode === 'matched');
+            document.getElementById('mode-btn-saved').classList.toggle('active', mode === 'saved');
+            renderDiscover();
+        }
+
+        function filterAndMatchRecipes() {
+            const all = getAllRecipes();
+            const q = (document.getElementById('recipe-search-input')?.value || '').trim().toLowerCase();
+            const excluded = (state.customAllergies || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+
+            return all
+                .filter(r => {
+                    if (discoverMode === 'saved' && !state.savedRecipeIds.includes(r.id)) return false;
+                    if (state.easyOnly && !r.easy) return false;
+                    if (state.selectedCuisine !== 'Tutte' && r.cuisine !== state.selectedCuisine) return false;
+                    if (state.mealType !== 'qualsiasi' && r.mealType !== state.mealType) return false;
+                    if (state.appliances.length > 0 && !r.appliances.some(a => state.appliances.includes(a))) return false;
+                    const text = (r.title + ' ' + r.cuisine + ' ' + r.ingredients.map(i => i.name).join(' ')).toLowerCase();
+                    if (excluded.some(ex => text.includes(ex))) return false;
+                    if (q && !text.includes(q)) return false;
+                    return true;
+                })
+                .map(r => ({ ...r, _score: scoreRecipe(r) }))
+                .sort((a, b) => (b._score.wasteBoost - a._score.wasteBoost) || (b._score.matchPercent - a._score.matchPercent) || a.time - b.time);
+        }
+
+        function renderDiscover() {
+            const list = filterAndMatchRecipes();
+            const grid = document.getElementById('recipes-grid');
+            document.getElementById('badge-recipes-count').textContent = list.length;
+
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--text-muted);">Nessuna ricetta trovata con questi filtri. Prova a cambiare cucina o tipo di pasto!</div>`;
+                return;
+            }
+
+            grid.innerHTML = list.map(r => {
+                const isSaved = state.savedRecipeIds.includes(r.id);
+                const matchClass = r._score.matchPercent >= 60 ? 'badge-match-high' : 'badge-match-mid';
+                const hasWaste = r._score.expiringUsed.length > 0;
+                const ingPills = r.ingredients.map(ing => {
+                    const have = isIngredientInPantry(ing.name);
+                    const scaled = scaleQuantity(ing.qty, r.baseServings, state.servings, ing.unit);
+                    return `<span class="ing-chip ${have ? 'ing-have' : 'ing-miss'}">${have ? '✓' : '○'} ${ing.name} (${scaled} ${ing.unit})</span>`;
+                }).join('');
+
+                return `
+                    <article class="recipe-card">
+                        <div>
+                            <div class="badges-row">
+                                ${hasWaste ? `<span class="badge badge-waste">♻️ Salva-spreco</span>` : ''}
+                                ${r.easy ? `<span class="badge badge-easy">🌱 Facile</span>` : ''}
+                                <span class="badge badge-cuisine">${CUISINE_FLAGS[r.cuisine] || r.cuisine}</span>
+                                <span class="badge badge-budget">€${(r.estCost || 2).toFixed(1)}/porz</span>
+                                <span class="badge badge-time">⏱ ${r.time} min</span>
+                                <span class="badge ${matchClass}">${r._score.matchPercent}% Dispensa</span>
+                            </div>
+                            <h3 class="recipe-title">${r.title}</h3>
+                            <p class="recipe-desc">${r.tips || 'Ricetta sana, sfiziosa e senza lattosio.'}</p>
+                            <div class="ing-preview-list">${ingPills}</div>
+                        </div>
+                        <div class="recipe-actions">
+                            <button class="btn btn-sage btn-sm" style="flex:1;" onclick="openRecipeModal('${r.id}')">Apri Ricetta</button>
+                            <button class="btn btn-secondary btn-sm" onclick="toggleSaveRecipe('${r.id}')">${isSaved ? '❤️' : '🤍'}</button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function toggleSaveRecipe(id) {
+            if (state.savedRecipeIds.includes(id)) state.savedRecipeIds = state.savedRecipeIds.filter(x => x !== id);
+            else state.savedRecipeIds.push(id);
+            saveState();
+            renderDiscover();
+        }
+
+        function openRecipeModal(id) {
+            const r = getAllRecipes().find(x => x.id === id);
+            if (!r) return;
+            currentModalRecipe = r;
+            document.getElementById('modal-recipe-title').textContent = r.title;
+            const ingsHtml = r.ingredients.map(i => {
+                const scaled = scaleQuantity(i.qty, r.baseServings, state.servings, i.unit);
+                const have = isIngredientInPantry(i.name);
+                return `<li style="margin-bottom:4px;">${have ? '✅' : '🛒'} <strong>${i.name}</strong>: ${scaled} ${i.unit}</li>`;
+            }).join('');
+            const stepsHtml = r.steps.map((s, idx) => `<div class="step-box"><strong>${idx + 1}.</strong> ${s}</div>`).join('');
+
+            document.getElementById('modal-recipe-body').innerHTML = `
+                <div class="badges-row" style="margin-bottom:12px;">
+                    <span class="badge badge-cuisine">${CUISINE_FLAGS[r.cuisine] || r.cuisine}</span>
+                    <span class="badge badge-time">⏱ ${r.time} min</span>
+                    <span class="badge badge-easy">🥛 Senza lattosio</span>
+                    <span class="badge badge-budget">👥 ${state.servings} porzioni</span>
+                </div>
+                <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:14px;">${r.tips || ''}</p>
+                <h4 style="font-weight:800; margin-bottom:8px;">Ingredienti</h4>
+                <ul style="list-style:none; margin-bottom:16px; font-size:0.9rem;">${ingsHtml}</ul>
+                <h4 style="font-weight:800; margin-bottom:8px;">Preparazione passo passo</h4>
+                ${stepsHtml}
+                <div style="margin-top:14px;">
+                    <button class="btn btn-secondary btn-sm" onclick="startTimer(${r.time})">⏱ Avvia timer da ${r.time} min</button>
+                </div>
+            `;
+            document.getElementById('recipe-modal').classList.add('open');
+        }
+
+        function closeRecipeModal() {
+            document.getElementById('recipe-modal').classList.remove('open');
+        }
+
+        function addCurrentModalToPlanner() {
+            if (!currentModalRecipe) return;
+            const day = DAYS_OF_WEEK[0];
+            state.planner[day]['Cena'] = { id: currentModalRecipe.id, title: currentModalRecipe.title };
+            saveState();
+            renderWeeklyPlanner();
+            renderShoppingList();
+            closeRecipeModal();
+            showToast(`Aggiunto a ${day} Cena!`);
+        }
+
+        function startTimer(minutes) {
+            stopActiveTimer();
+            timerSecondsLeft = minutes * 60;
+            const pill = document.getElementById('global-timer-pill');
+            pill.classList.add('active');
+            const update = () => {
+                const m = String(Math.floor(timerSecondsLeft / 60)).padStart(2, '0');
+                const s = String(timerSecondsLeft % 60).padStart(2, '0');
+                document.getElementById('global-timer-display').textContent = `${m}:${s}`;
+            };
+            update();
+            timerInterval = setInterval(() => {
+                timerSecondsLeft--;
+                if (timerSecondsLeft <= 0) {
+                    stopActiveTimer();
+                    showToast('⏰ Timer scaduto! Il piatto è pronto.');
+                } else {
+                    update();
+                }
+            }, 1000);
+            showToast(`Timer avviato: ${minutes} minuti.`);
+        }
+
+        function stopActiveTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = null;
+            document.getElementById('global-timer-pill').classList.remove('active');
+        }
+
+        function openCustomRecipeModal() { document.getElementById('custom-recipe-modal').classList.add('open'); }
+        function closeCustomRecipeModal() { document.getElementById('custom-recipe-modal').classList.remove('open'); }
+
+        function saveCustomRecipe(e) {
+            e.preventDefault();
+            const title = document.getElementById('cr-title').value.trim();
+            const cuisine = document.getElementById('cr-cuisine').value;
+            const time = parseInt(document.getElementById('cr-time').value, 10) || 20;
+            const ings = document.getElementById('cr-ingredients').value.split('\n').map(l => l.trim()).filter(Boolean).map(n => ({ name: n, qty: 1, unit: 'q.b.' }));
+            const steps = document.getElementById('cr-steps').value.split('\n').map(l => l.trim()).filter(Boolean);
+            state.customRecipes.unshift({ id: 'custom-' + Date.now(), title, cuisine, mealType: 'cena', easy: true, time, baseServings: state.servings, appliances: ['fornelli'], diets: ['senza_lattosio'], estCost: 2.0, tips: 'La tua ricetta personalizzata.', ingredients: ings, steps });
+            saveState();
+            closeCustomRecipeModal();
+            renderDiscover();
+            showToast('Ricetta personalizzata salvata!');
+        }
+
+        function generateVariedWeek() {
+            const pool = getAllRecipes();
+            const breakfasts = pool.filter(r => r.mealType === 'colazione');
+            const mains = pool.filter(r => r.mealType !== 'colazione');
+            let lastId = '';
+            DAYS_OF_WEEK.forEach((d, idx) => {
+                const b = breakfasts[idx % breakfasts.length] || pool[0];
+                const pPool = mains.filter(r => r.id !== lastId);
+                const p = pPool[Math.floor(Math.random() * pPool.length)] || mains[0];
+                lastId = p.id;
+                const cPool = mains.filter(r => r.id !== lastId);
+                const c = cPool[Math.floor(Math.random() * cPool.length)] || mains[0];
+                lastId = c.id;
+                state.planner[d] = {
+                    Colazione: b ? { id: b.id, title: b.title } : null,
+                    Pranzo: p ? { id: p.id, title: p.title } : null,
+                    Cena: c ? { id: c.id, title: c.title } : null
+                };
+            });
+            saveState();
+            renderWeeklyPlanner();
+            renderShoppingList();
+            showToast('Settimana varia generata!');
+        }
+
+        function shufflePlannerSlot(day, slot) {
+            const pool = getAllRecipes();
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+            state.planner[day][slot] = { id: pick.id, title: pick.title };
+            saveState();
+            renderWeeklyPlanner();
+            renderShoppingList();
+        }
+
+        function removeFromPlanner(day, slot) {
+            state.planner[day][slot] = null;
+            saveState();
+            renderWeeklyPlanner();
+            renderShoppingList();
+        }
+
+        function clearWeeklyPlanner() {
+            DAYS_OF_WEEK.forEach(d => state.planner[d] = { Colazione: null, Pranzo: null, Cena: null });
+            saveState();
+            renderWeeklyPlanner();
+            renderShoppingList();
+        }
+
+        function setPlannerView(view) {
+            plannerView = view;
+            document.getElementById('planner-view-btn-week').classList.toggle('active', view === 'week');
+            document.getElementById('planner-view-btn-month').classList.toggle('active', view === 'month');
+            document.getElementById('planner-days-list').style.display = view === 'week' ? 'block' : 'none';
+            document.getElementById('planner-month-container').style.display = view === 'month' ? 'block' : 'none';
+            if (view === 'month') renderMonthlyPlanner();
+            updatePlannerBudgetBar();
+        }
+
+        function generateVariedMonth() {
+            const now = new Date();
+            const year = now.getFullYear(), month = now.getMonth();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const pool = getAllRecipes();
+            const breakfasts = pool.filter(r => r.mealType === 'colazione');
+            const mains = pool.filter(r => r.mealType !== 'colazione');
+            for (let d = 1; d <= daysInMonth; d++) {
+                const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const b = breakfasts[d % breakfasts.length] || pool[0];
+                const p = mains[Math.floor(Math.random() * mains.length)];
+                const c = mains[Math.floor(Math.random() * mains.length)];
+                state.monthlyPlanner[key] = {
+                    Colazione: b ? { id: b.id, title: b.title } : null,
+                    Pranzo: p ? { id: p.id, title: p.title } : null,
+                    Cena: c ? { id: c.id, title: c.title } : null
+                };
+            }
+            saveState();
+            setPlannerView('month');
+            showToast('Calendario mensile generato!');
+        }
+
+        function renderMonthlyPlanner() {
+            const container = document.getElementById('planner-month-container');
+            if (!container) return;
+            const now = new Date();
+            const year = now.getFullYear(), month = now.getMonth();
+            const monthName = now.toLocaleString('it-IT', { month: 'long', year: 'numeric' });
+            const firstDay = (new Date(year, month, 1).getDay() + 6) % 7;
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const headers = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'].map(h => `<div class="cal-weekday">${h}</div>`).join('');
+            const empties = Array(firstDay).fill('<div></div>').join('');
+            let cells = '';
+            for (let d = 1; d <= daysInMonth; d++) {
+                const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const data = state.monthlyPlanner[key] || {};
+                const isToday = d === now.getDate();
+                const mealsHtml = ['Colazione', 'Pranzo', 'Cena'].map(slot => data[slot] ? `<div class="cal-meal-mini">${slot[0]}: ${data[slot].title}</div>` : '').join('');
+                const dots = ['Colazione', 'Pranzo', 'Cena'].map(slot => data[slot] ? (slot === 'Colazione' ? '🟡' : slot === 'Pranzo' ? '🟢' : '🟠') : '').join('');
+                cells += `<div class="cal-day ${isToday ? 'today' : ''}" onclick="openMonthDayModal('${key}', ${d})"><div class="cal-day-num">${d}</div><div class="cal-dot-row">${dots}</div>${mealsHtml}</div>`;
+            }
+            container.innerHTML = `<div style="font-weight:800; font-size:1rem; text-transform:capitalize; color:var(--sage-700); margin-bottom:4px;">${monthName}</div><div class="monthly-calendar-grid">${headers}${empties}${cells}</div>`;
+        }
+
+        function openMonthDayModal(dateKey, dayNum) {
+            const data = state.monthlyPlanner[dateKey] || {};
+            document.getElementById('month-day-modal-title').textContent = `Menu del ${dayNum}`;
+            document.getElementById('month-day-modal-body').innerHTML = ['Colazione', 'Pranzo', 'Cena'].map(slot => {
+                const entry = data[slot];
+                return `<div style="background:var(--bg-cream); border:1px solid var(--border-subtle); border-radius:12px; padding:12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <div><div class="slot-label">${slot}</div><div style="font-weight:700; font-size:0.88rem;">${entry ? entry.title : '— Libero —'}</div></div>
+                    <div style="display:flex; gap:6px;">
+                        ${entry ? `<button class="btn btn-secondary btn-sm" onclick="closeMonthDayModal(); openRecipeModal('${entry.id}')">Apri</button>` : ''}
+                        <button class="btn btn-sage btn-sm" onclick="shuffleMonthSlot('${dateKey}', '${slot}', ${dayNum})">↻</button>
+                    </div>
+                </div>`;
+            }).join('');
+            document.getElementById('month-day-modal').classList.add('open');
+        }
+
+        function closeMonthDayModal() { document.getElementById('month-day-modal').classList.remove('open'); }
+
+        function shuffleMonthSlot(dateKey, slot, dayNum) {
+            const pool = getAllRecipes();
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+            if (!state.monthlyPlanner[dateKey]) state.monthlyPlanner[dateKey] = {};
+            state.monthlyPlanner[dateKey][slot] = { id: pick.id, title: pick.title };
+            saveState();
+            renderMonthlyPlanner();
+            openMonthDayModal(dateKey, dayNum);
+        }
+
+        function updatePlannerBudgetBar() {
+            const allRecs = getAllRecipes();
+            let totalCost = 0;
+            DAYS_OF_WEEK.forEach(d => ['Colazione', 'Pranzo', 'Cena'].forEach(s => {
+                const entry = state.planner[d]?.[s];
+                if (entry) {
+                    const rec = allRecs.find(r => r.id === entry.id);
+                    if (rec) totalCost += (rec.estCost || 2) * state.servings;
+                }
+            }));
+            const budget = state.budgetWeekly || 75;
+            const pct = Math.min(100, Math.round((totalCost / budget) * 100));
+            document.getElementById('planner-budget-label').textContent = `Spesa stimata settimana: €${totalCost.toFixed(2)} / €${budget}`;
+            const fill = document.getElementById('planner-budget-fill');
+            fill.style.width = pct + '%';
+            fill.className = 'budget-meter-bar ' + (totalCost > budget ? 'over' : totalCost > budget * 0.8 ? 'warn' : '');
+            const status = document.getElementById('planner-budget-status');
+            status.textContent = totalCost > budget ? 'Sopra budget' : totalCost > budget * 0.8 ? 'Vicino al limite' : 'In linea col budget';
+            status.style.color = totalCost > budget ? 'var(--terracotta-600)' : totalCost > budget * 0.8 ? '#8F5B00' : 'var(--sage-700)';
+        }
+
+        function renderWeeklyPlanner() {
+            document.getElementById('planner-days-list').innerHTML = DAYS_OF_WEEK.map(day => {
+                const slots = ['Colazione', 'Pranzo', 'Cena'].map(slot => {
+                    const entry = state.planner[day]?.[slot];
+                    return `
+                        <div class="meal-slot">
+                            <div class="slot-label" style="display:flex; justify-content:space-between; align-items:center;">
+                                <span>${slot}</span>
+                                <button onclick="shufflePlannerSlot('${day}', '${slot}')" style="font-size:0.85rem; color:var(--sage-600);" title="Cambia piatto">↻</button>
+                            </div>
+                            ${entry ? `
+                                <div class="slot-recipe">
+                                    <span style="cursor:pointer;" onclick="openRecipeModal('${entry.id}')">${entry.title}</span>
+                                    <button onclick="removeFromPlanner('${day}', '${slot}')" style="color:var(--terracotta-500); font-weight:800;">✕</button>
+                                </div>
+                            ` : `<span style="font-size:0.76rem; color:var(--text-light);">— Libero —</span>`}
+                        </div>
+                    `;
+                }).join('');
+                return `<div class="day-card"><div class="day-title"><span>${day}</span></div><div class="slots-grid">${slots}</div></div>`;
+            }).join('');
+            updatePlannerBudgetBar();
+        }
+
+        function computeShoppingItems() {
+            const allRecs = getAllRecipes();
+            const map = {};
+            DAYS_OF_WEEK.forEach(d => ['Colazione', 'Pranzo', 'Cena'].forEach(s => {
+                const entry = state.planner[d]?.[s];
+                if (!entry) return;
+                const rec = allRecs.find(r => r.id === entry.id);
+                if (!rec) return;
+                rec.ingredients.forEach(ing => {
+                    if (!isIngredientInPantry(ing.name)) {
+                        map[ing.name.toLowerCase()] = { name: ing.name, isManual: false };
+                    }
+                });
+            }));
+            (state.manualShopping || []).forEach(m => {
+                map['m_' + m.toLowerCase()] = { name: m, isManual: true };
+            });
+            return Object.values(map);
+        }
+
+        function handleAddManualShopping(e) {
+            e.preventDefault();
+            const input = document.getElementById('manual-shopping-input');
+            const val = input.value.trim();
+            if (!val) return;
+            state.manualShopping.push(val);
+            input.value = '';
+            saveState();
+            renderShoppingList();
+        }
+
+        function toggleShoppingCheck(name) {
+            state.checkedShopping[name] = !state.checkedShopping[name];
+            saveState();
+            renderShoppingList();
+        }
+
+        function renderShoppingList() {
+            const items = computeShoppingItems();
+            document.getElementById('badge-shopping-count').textContent = items.length;
+            document.getElementById('shopping-summary-text').textContent = `${items.length} ${items.length === 1 ? 'articolo da acquistare' : 'articoli da acquistare'}`;
+            const estTotal = items.reduce((acc, it) => acc + (it.isManual ? 2.5 : 1.6), 0);
+            document.getElementById('shopping-estimated-cost').textContent = `€${estTotal.toFixed(2)}`;
+            const diff = (state.budgetWeekly || 75) - estTotal;
+            document.getElementById('shopping-savings-tip').textContent = diff >= 0 ? `Ottimo! Restano circa €${diff.toFixed(2)} sul budget.` : `Attenzione: superi il budget di circa €${Math.abs(diff).toFixed(2)}.`;
+
+            const container = document.getElementById('shopping-list-container');
+            if (items.length === 0) {
+                container.innerHTML = `<div style="padding:18px; text-align:center; color:var(--text-muted); font-size:0.85rem;">Tutto già in dispensa! Genera un menu nel Planner per popolare la lista.</div>`;
+                return;
+            }
+            container.innerHTML = items.map(it => {
+                const checked = !!state.checkedShopping[it.name];
+                const safe = it.name.replace(/'/g, "\\'");
+                return `
+                    <div class="shopping-item ${checked ? 'checked' : ''}">
+                        <label style="display:flex; align-items:center; gap:10px; cursor:pointer; flex:1; font-weight:600; font-size:0.9rem;">
+                            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleShoppingCheck('${safe}')" style="width:18px; height:18px; accent-color:var(--sage-500);">
+                            <span>${it.name}</span>
+                        </label>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function copyShoppingList() {
+            const items = computeShoppingItems().map(i => `• ${i.name}`).join('\n');
+            const ta = document.createElement('textarea');
+            ta.value = items || 'Lista vuota';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Lista della spesa copiata!');
+        }
+
+        function exportBackupJSON() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `DispensaChef-backup-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            showToast('Backup JSON esportato!');
+        }
+
+        function importBackupJSON(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const data = JSON.parse(reader.result);
+                    state = { ...state, ...data };
+                    saveState();
+                    renderAll();
+                    showToast('Backup importato con successo!');
+                } catch (err) {
+                    showToast('File JSON non valido.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function openCloudModal() {
+            document.getElementById('house-code-input').value = state.houseCode || '';
+            const discBtn = document.getElementById('btn-disconnect-cloud');
+            const info = document.getElementById('cloud-sync-info');
+            if (state.houseCode) {
+                discBtn.style.display = 'inline-flex';
+                info.innerHTML = `Stato: <strong>Codice Casa salvato: ${state.houseCode}</strong>.`;
+            } else {
+                discBtn.style.display = 'none';
+                info.innerHTML = `Stato: <strong>Modalità locale (offline)</strong>.`;
+            }
+            document.getElementById('cloud-modal').classList.add('open');
+        }
+
+        function closeCloudModal() { document.getElementById('cloud-modal').classList.remove('open'); }
+
+        function generateRandomHouseCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+            document.getElementById('house-code-input').value = code;
+        }
+
+        function connectHouseCloud() {
+            const code = (document.getElementById('house-code-input').value || '').trim().toUpperCase();
+            if (code.length < 4) { showToast('Inserisci almeno 4 caratteri.'); return; }
+            state.houseCode = code;
+            saveState();
+            closeCloudModal();
+            showToast(`Codice Casa ${code} salvato!`);
+        }
+
+        function disconnectHouseCloud() {
+            state.houseCode = '';
+            saveState();
+            closeCloudModal();
+            showToast('Tornato in modalità locale.');
+        }
+
+        function copyInviteLink() {
+            const code = (document.getElementById('house-code-input').value || state.houseCode || '').trim().toUpperCase();
+            if (!code) { showToast('Genera prima un Codice Casa.'); return; }
+            const url = `${window.location.origin}${window.location.pathname}?casa=${code}`;
+            const ta = document.createElement('textarea');
+            ta.value = url;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast(`Link invito copiato! Codice: ${code}`);
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
